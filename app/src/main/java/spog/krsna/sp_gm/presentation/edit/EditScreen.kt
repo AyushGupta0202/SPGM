@@ -1,20 +1,27 @@
 package spog.krsna.sp_gm.presentation.edit
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import spog.krsna.sp_gm.data.local.GeetaCountPreferences
 import spog.krsna.sp_gm.data.model.GeetaCount
 import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
 import spog.krsna.sp_gm.data.repository.GeetaRepository
+import spog.krsna.sp_gm.ui.theme.*
 
 @Composable
 fun EditScreen(
@@ -43,90 +50,197 @@ fun EditScreen(
         topBar = {
             @OptIn(ExperimentalMaterial3Api::class)
             TopAppBar(
-                title = { Text("Edit Counts") },
+                title = { 
+                    Text(
+                        "Edit Counts",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    ) 
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                ),
                 navigationIcon = {
                     IconButton(onClick = { viewModel.handleIntent(EditIntent.NavigateBack) }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack, 
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
                 }
             )
-        }
+        },
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .background(MaterialTheme.colorScheme.background)
         ) {
-            // Hindi Card
-            Card(
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Hindi Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
                 ) {
-                    Text(
-                        text = "Bhagavad Geeta Hindi",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    OutlinedTextField(
-                        value = state.hindiCount,
-                        onValueChange = { viewModel.handleIntent(EditIntent.UpdateHindiCount(it)) },
-                        label = { Text("Count") },
-                        modifier = Modifier.fillMaxWidth(),
-                        isError = state.hindiCount.isNotBlank() && !state.isHindiValid
-                    )
-                    Button(
-                        onClick = { viewModel.handleIntent(EditIntent.ConfirmHindiUpdate) },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = state.isHindiValid
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(
+                                width = 2.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(16.dp)
+                            )
                     ) {
-                        Text("Update")
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Text(
+                                text = "📖 Bhagavad Geeta Hindi",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.primary,
+                                thickness = 2.dp
+                            )
+                            
+                            OutlinedTextField(
+                                value = state.hindiCount,
+                                onValueChange = { viewModel.handleIntent(EditIntent.UpdateHindiCount(it)) },
+                                label = { Text("Count") },
+                                modifier = Modifier.fillMaxWidth(),
+                                isError = state.hindiCount.isNotBlank() && !state.isHindiValid,
+                                shape = RoundedCornerShape(8.dp),
+                                singleLine = true
+                            )
+                            
+                            Button(
+                                onClick = { viewModel.handleIntent(EditIntent.ConfirmHindiUpdate) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp),
+                                enabled = state.isHindiValid,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary
+                                ),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(
+                                    "Update",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                            }
+                        }
                     }
                 }
-            }
 
-            // English Card
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                // English Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
                 ) {
-                    Text(
-                        text = "Bhagavad Geeta English",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    OutlinedTextField(
-                        value = state.englishCount,
-                        onValueChange = { viewModel.handleIntent(EditIntent.UpdateEnglishCount(it)) },
-                        label = { Text("Count") },
-                        modifier = Modifier.fillMaxWidth(),
-                        isError = state.englishCount.isNotBlank() && !state.isEnglishValid
-                    )
-                    Button(
-                        onClick = { viewModel.handleIntent(EditIntent.ConfirmEnglishUpdate) },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = state.isEnglishValid
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(
+                                width = 2.dp,
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(16.dp)
+                            )
                     ) {
-                        Text("Update")
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Text(
+                                text = "📖 Bhagavad Geeta English",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.primary,
+                                thickness = 2.dp
+                            )
+                            
+                            OutlinedTextField(
+                                value = state.englishCount,
+                                onValueChange = { viewModel.handleIntent(EditIntent.UpdateEnglishCount(it)) },
+                                label = { Text("Count") },
+                                modifier = Modifier.fillMaxWidth(),
+                                isError = state.englishCount.isNotBlank() && !state.isEnglishValid,
+                                shape = RoundedCornerShape(8.dp),
+                                singleLine = true
+                            )
+                            
+                            Button(
+                                onClick = { viewModel.handleIntent(EditIntent.ConfirmEnglishUpdate) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp),
+                                enabled = state.isEnglishValid,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary
+                                ),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(
+                                    "Update",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                            }
+                        }
                     }
                 }
-            }
 
-            if (state.isLoading) {
-                CircularProgressIndicator()
-            }
+                if (state.isLoading) {
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
-            state.error?.let { error ->
-                Text(
-                    text = error,
-                    color = MaterialTheme.colorScheme.error
-                )
+                state.error?.let { error ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
+                        Text(
+                            text = error,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(16.dp),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
             }
         }
     }
@@ -135,36 +249,64 @@ fun EditScreen(
     if (state.showHindiConfirmation) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissConfirmation() },
-            title = { Text("Confirm Update") },
-            text = { Text("Update Bhagavad Geeta Hindi count to ${state.hindiCount}?") },
+            title = { 
+                Text(
+                    "Confirm Update",
+                    fontWeight = FontWeight.Bold
+                ) 
+            },
+            text = { 
+                Text("Update Bhagavad Geeta Hindi count to ${state.hindiCount}?") 
+            },
             confirmButton = {
-                TextButton(onClick = { viewModel.updateHindiCountConfirmed() }) {
-                    Text("Confirm")
+                Button(
+                    onClick = { viewModel.updateHindiCountConfirmed() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Confirm", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.dismissConfirmation() }) {
                     Text("Cancel")
                 }
-            }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(16.dp)
         )
     }
 
     if (state.showEnglishConfirmation) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissConfirmation() },
-            title = { Text("Confirm Update") },
-            text = { Text("Update Bhagavad Geeta English count to ${state.englishCount}?") },
+            title = { 
+                Text(
+                    "Confirm Update",
+                    fontWeight = FontWeight.Bold
+                ) 
+            },
+            text = { 
+                Text("Update Bhagavad Geeta English count to ${state.englishCount}?") 
+            },
             confirmButton = {
-                TextButton(onClick = { viewModel.updateEnglishCountConfirmed() }) {
-                    Text("Confirm")
+                Button(
+                    onClick = { viewModel.updateEnglishCountConfirmed() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Confirm", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.dismissConfirmation() }) {
                     Text("Cancel")
                 }
-            }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(16.dp)
         )
     }
 }
@@ -181,4 +323,3 @@ class EditViewModelFactory(
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
-

@@ -39,7 +39,7 @@
 
 ## Architecture & Features
 - Android MVI (Model View Intent) + Clean architecture
-- Elegant UI. Colour scheme based on ![Bhagavad Gita As It is](bhagavad_geeta_as_it_is_cover.webp)
+- Elegant UI. Colour scheme based on ![Bhagavad Gita As It is](bhagavad_geeta_as_it_is_cover.jpg)
 - Firebase for login/signup + remote data sync for the current user.
-- Use ![Bhagavad Gita As It is](bhagavad_geeta_as_it_is_cover.webp) for the app icon too.
+- Use ![Bhagavad Gita As It is](bhagavad_geeta_as_it_is_cover.jpg) for the app icon too.
         
