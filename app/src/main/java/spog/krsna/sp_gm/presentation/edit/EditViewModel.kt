@@ -5,22 +5,27 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import spog.krsna.sp_gm.data.model.GeetaCount
 import spog.krsna.sp_gm.data.repository.GeetaRepository
 
 class EditViewModel(
-    private val geetaRepository: GeetaRepository,
-    initialCounts: GeetaCount
+    private val geetaRepository: GeetaRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(
-        EditState(
-            hindiCount = initialCounts.hindi.toString(),
-            englishCount = initialCounts.english.toString()
-        )
-    )
+    private val _state = MutableStateFlow(EditState())
     val state: StateFlow<EditState> = _state.asStateFlow()
+
+    init {
+        // Fetch initial counts from repository
+        viewModelScope.launch {
+            val counts = geetaRepository.geetaCount.first()
+            _state.value = _state.value.copy(
+                hindiCount = counts.hindi.toString(),
+                englishCount = counts.english.toString()
+            )
+        }
+    }
 
     fun handleIntent(intent: EditIntent) {
         when (intent) {

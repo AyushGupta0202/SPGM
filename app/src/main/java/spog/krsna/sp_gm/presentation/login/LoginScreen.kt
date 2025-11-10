@@ -26,7 +26,6 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
 import org.koin.androidx.compose.koinViewModel
 import spog.krsna.sp_gm.R
-import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.ui.theme.*
 
 @Composable
@@ -61,8 +60,7 @@ fun LoginScreen(
 
     LaunchedEffect(state.isGoogleLogin) {
         if (state.isGoogleLogin && activity != null) {
-            val authRepository = AuthRepository(context)
-            val signInIntent = authRepository.getGoogleSignInIntent()
+            val signInIntent = viewModel.getGoogleSignInIntent()
             googleSignInLauncher.launch(signInIntent)
             viewModel.clearGoogleLoginState()
         }

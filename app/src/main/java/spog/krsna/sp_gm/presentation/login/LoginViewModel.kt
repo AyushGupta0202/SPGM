@@ -136,6 +136,10 @@ class LoginViewModel(
         _state.value = _state.value.copy(isGoogleLogin = false)
     }
 
+    fun getGoogleSignInIntent(): android.content.Intent {
+        return authRepository.getGoogleSignInIntent()
+    }
+
     fun handleGoogleSignIn(account: com.google.android.gms.auth.api.signin.GoogleSignInAccount) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)

@@ -10,13 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import org.koin.compose.koinInject
 import spog.krsna.sp_gm.data.repository.AuthRepository
-import spog.krsna.sp_gm.data.repository.GeetaRepository
 import spog.krsna.sp_gm.presentation.edit.EditScreen
 import spog.krsna.sp_gm.presentation.home.HomeScreen
 import spog.krsna.sp_gm.presentation.login.LoginScreen
@@ -91,11 +89,7 @@ fun AppNavigation() {
         }
 
         composable(Screen.Edit.route) {
-            val geetaRepository: GeetaRepository = koinInject()
-            val currentCounts by geetaRepository.geetaCount.collectAsStateWithLifecycle()
-            
             EditScreen(
-                initialCounts = currentCounts,
                 onNavigateBack = {
                     navController.popBackStack()
                 }

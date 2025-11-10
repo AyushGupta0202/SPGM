@@ -19,8 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.compose.viewmodel.koinViewModel
-import spog.krsna.sp_gm.data.model.GeetaCount
+import org.koin.androidx.compose.koinViewModel
 import spog.krsna.sp_gm.ui.theme.*
 
 @Composable
@@ -201,11 +200,8 @@ private fun UpdateCard(
 
 @Composable
 fun EditScreen(
-    initialCounts: GeetaCount,
     onNavigateBack: () -> Unit,
-    viewModel: EditViewModel = koinViewModel(
-        parameters = { org.koin.core.parameter.parametersOf(initialCounts) }
-    )
+    viewModel: EditViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

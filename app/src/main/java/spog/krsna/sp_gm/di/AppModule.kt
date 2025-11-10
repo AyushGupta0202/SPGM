@@ -5,6 +5,7 @@ import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModel
+import org.koin.androidx.viewmodel.dsl.viewModelOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import spog.krsna.sp_gm.data.local.GeetaCountPreferences
@@ -18,18 +19,15 @@ import spog.krsna.sp_gm.presentation.signup.SignupViewModel
 
 val appModule = module {
     // Singleton: GeetaCountPreferences
-    single {
-        GeetaCountPreferences(androidApplication())
-    }
-    
+    singleOf(::GeetaCountPreferences)
+
     // Singleton: FirebaseGeetaRepository
     singleOf(::FirebaseGeetaRepository)
+
     
     // Singleton: AuthRepository
-    single {
-        AuthRepository(androidContext())
-    }
-    
+    singleOf(::AuthRepository)
+
     // CoroutineScope for GeetaRepository
     single<CoroutineScope> {
         CoroutineScope(SupervisorJob())
@@ -45,14 +43,9 @@ val appModule = module {
     }
     
     // ViewModels
-    viewModel { HomeViewModel(get<GeetaRepository>()) }
-    viewModel { params ->
-        EditViewModel(
-            geetaRepository = get<GeetaRepository>(),
-            initialCounts = params.get<spog.krsna.sp_gm.data.model.GeetaCount>()
-        )
-    }
-    viewModel { LoginViewModel(get<AuthRepository>()) }
-    viewModel { SignupViewModel(get<AuthRepository>()) }
+    viewModelOf(::HomeViewModel)
+    viewModelOf(::EditViewModel)
+    viewModelOf(::LoginViewModel)
+    viewModelOf(::SignupViewModel)
 }
 
