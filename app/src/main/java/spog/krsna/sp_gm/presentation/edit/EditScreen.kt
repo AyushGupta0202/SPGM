@@ -18,11 +18,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import spog.krsna.sp_gm.data.local.GeetaCountPreferences
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
 import spog.krsna.sp_gm.data.model.GeetaCount
-import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
-import spog.krsna.sp_gm.data.repository.GeetaRepository
 import spog.krsna.sp_gm.ui.theme.*
 
 @Composable
@@ -205,18 +203,11 @@ private fun UpdateCard(
 fun EditScreen(
     initialCounts: GeetaCount,
     onNavigateBack: () -> Unit,
-    viewModel: EditViewModel = viewModel(
-        factory = EditViewModelFactory(
-            GeetaRepository(
-                GeetaCountPreferences(LocalContext.current),
-                FirebaseGeetaRepository(),
-                rememberCoroutineScope()
-            ),
-            initialCounts
-        )
+    viewModel: EditViewModel = koinViewModel(
+        parameters = { org.koin.core.parameter.parametersOf(initialCounts) }
     )
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.navigateBack) {
         if (state.navigateBack) {
@@ -335,18 +326,5 @@ fun EditScreen(
             onConfirm = { viewModel.confirmEnglishClear() },
             onDismiss = { viewModel.dismissConfirmation() }
         )
-    }
-}
-
-class EditViewModelFactory(
-    private val geetaRepository: GeetaRepository,
-    private val initialCounts: GeetaCount
-) : androidx.lifecycle.ViewModelProvider.Factory {
-    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(EditViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return EditViewModel(geetaRepository, initialCounts) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

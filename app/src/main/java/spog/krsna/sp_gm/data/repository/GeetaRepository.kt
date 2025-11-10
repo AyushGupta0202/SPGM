@@ -27,10 +27,9 @@ class GeetaRepository(
             localPreferences
                 .geetaCount
                 .distinctUntilChanged()
-                .onEach {
-                    _geetaCount.update { it }
+                .collect {
+                    _geetaCount.value = it
                 }
-                .stateIn(coroutineScope)
         }
     }
 

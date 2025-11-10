@@ -20,9 +20,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
+import org.koin.androidx.compose.koinViewModel
 import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.repository.AuthRepository
 
@@ -30,13 +31,9 @@ import spog.krsna.sp_gm.data.repository.AuthRepository
 fun SignupScreen(
     onNavigateToHome: () -> Unit,
     onNavigateToName: (String?) -> Unit,
-    viewModel: SignupViewModel = viewModel(
-        factory = SignupViewModelFactory(
-            AuthRepository(LocalContext.current)
-        )
-    )
+    viewModel: SignupViewModel = koinViewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = context as? Activity
 
@@ -529,14 +526,3 @@ fun NameInputScreen(
     }
 }
 
-class SignupViewModelFactory(
-    private val authRepository: AuthRepository
-) : androidx.lifecycle.ViewModelProvider.Factory {
-    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(SignupViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return SignupViewModel(authRepository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
-}

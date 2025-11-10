@@ -72,7 +72,11 @@ dependencies {
     implementation(libs.datastore.preferences)
     
     // Google Sign-In
-    implementation("com.google.android.gms:play-services-auth:21.2.0")
+    implementation(libs.google.signin)
+    
+    // Koin
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
     
     // Testing
     testImplementation(libs.junit)

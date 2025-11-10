@@ -19,25 +19,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import spog.krsna.sp_gm.data.local.GeetaCountPreferences
-import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
-import spog.krsna.sp_gm.data.repository.GeetaRepository
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import spog.krsna.sp_gm.ui.theme.*
 
 @Composable
 fun HomeScreen(
     onNavigateToEdit: () -> Unit,
     onNavigateToSignup: () -> Unit,
-    viewModel: HomeViewModel = viewModel(
-        factory = HomeViewModelFactory(
-            GeetaRepository(
-                GeetaCountPreferences(LocalContext.current),
-                FirebaseGeetaRepository(),
-                rememberCoroutineScope()
-            )
-        )
-    )
+    viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -284,17 +274,5 @@ fun HomeScreen(
                 }
             }
         }
-    }
-}
-
-class HomeViewModelFactory(
-    private val geetaRepository: GeetaRepository
-) : androidx.lifecycle.ViewModelProvider.Factory {
-    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return HomeViewModel(geetaRepository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
