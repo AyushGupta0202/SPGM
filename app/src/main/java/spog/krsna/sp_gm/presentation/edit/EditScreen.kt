@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import spog.krsna.sp_gm.data.local.GeetaCountPreferences
 import spog.krsna.sp_gm.data.model.GeetaCount
@@ -71,7 +72,8 @@ fun EditScreen(
                 }
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0.dp)
     ) { padding ->
         Box(
             modifier = Modifier
@@ -345,6 +347,71 @@ fun EditScreen(
             confirmButton = {
                 Button(
                     onClick = { viewModel.updateEnglishCountConfirmed() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Confirm", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissConfirmation() }) {
+                    Text("Cancel")
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
+
+    // Clear Confirmation Dialogs
+    if (state.showHindiClearConfirmation) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissConfirmation() },
+            title = { 
+                Text(
+                    "Clear Count",
+                    fontWeight = FontWeight.Bold
+                ) 
+            },
+            text = { 
+                Text("Clear Bhagavad Geeta Hindi count to 0? This will remove the count from both local and remote storage.") 
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.confirmHindiClear() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Text("Confirm", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissConfirmation() }) {
+                    Text("Cancel")
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
+
+    if (state.showEnglishClearConfirmation) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissConfirmation() },
+            title = { 
+                Text(
+                    "Clear Count",
+                    fontWeight = FontWeight.Bold
+                ) 
+            },
+            text = { 
+                Text("Clear Bhagavad Geeta English count to 0? This will remove the count from both local and remote storage.") 
+            },
+            confirmButton = {
+                Button(
+                    onClick = { viewModel.confirmEnglishClear() },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary
                     )

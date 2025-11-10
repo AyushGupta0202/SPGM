@@ -135,8 +135,16 @@ class SignupViewModel(
     }
 
     private fun skip() {
+        _state.value = _state.value.copy(showSkipConsentDialog = true)
+    }
+
+    fun confirmSkip() {
         authRepository.setSkipAuth(true)
         navigateToHome()
+    }
+
+    fun dismissSkipConsent() {
+        _state.value = _state.value.copy(showSkipConsentDialog = false)
     }
 
     private fun navigateToHome() {

@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
@@ -106,7 +108,8 @@ fun SignupScreen(
                 }
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0.dp)
     ) { padding ->
         Box(
             modifier = Modifier
@@ -212,6 +215,39 @@ fun SignupScreen(
                         )
                     }
                 }
+            }
+
+            // Skip Consent Dialog
+            if (state.showSkipConsentDialog) {
+                AlertDialog(
+                    onDismissRequest = { viewModel.dismissSkipConsent() },
+                    title = { 
+                        Text(
+                            "Skip Sign Up",
+                            fontWeight = FontWeight.Bold
+                        ) 
+                    },
+                    text = { 
+                        Text("Are you sure you want to skip signing up? You can sign up later from the profile icon.") 
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { viewModel.confirmSkip() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Text("Yes, Skip", fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { viewModel.dismissSkipConsent() }) {
+                            Text("Cancel")
+                        }
+                    },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(16.dp)
+                )
             }
         }
     }

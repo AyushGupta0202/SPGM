@@ -35,7 +35,7 @@ class EditViewModel(
     }
 
     private fun updateHindiCount(count: String) {
-        val isValid = count.toLongOrNull()?.let { it >= 0 } ?: false
+        val isValid = count.toLongOrNull()?.let { it >= 1 } ?: false
         _state.value = _state.value.copy(
             hindiCount = count,
             isHindiValid = isValid
@@ -43,7 +43,7 @@ class EditViewModel(
     }
 
     private fun updateEnglishCount(count: String) {
-        val isValid = count.toLongOrNull()?.let { it >= 0 } ?: false
+        val isValid = count.toLongOrNull()?.let { it >= 1 } ?: false
         _state.value = _state.value.copy(
             englishCount = count,
             isEnglishValid = isValid
@@ -52,14 +52,14 @@ class EditViewModel(
 
     private fun confirmHindiUpdate() {
         val count = _state.value.hindiCount.toLongOrNull()
-        if (count != null && count >= 0) {
+        if (count != null && count >= 1) {
             _state.value = _state.value.copy(showHindiConfirmation = true)
         }
     }
 
     private fun confirmEnglishUpdate() {
         val count = _state.value.englishCount.toLongOrNull()
-        if (count != null && count >= 0) {
+        if (count != null && count >= 1) {
             _state.value = _state.value.copy(showEnglishConfirmation = true)
         }
     }
@@ -107,15 +107,28 @@ class EditViewModel(
     }
 
     private fun clearHindiCount() {
-        _state.value = _state.value.copy(
-            hindiCount = "0",
-            isHindiValid = true
-        )
+        _state.value = _state.value.copy(showHindiClearConfirmation = true)
+    }
+
+    private fun clearEnglishCount() {
+        _state.value = _state.value.copy(showEnglishClearConfirmation = true)
+    }
+
+    fun confirmHindiClear() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true, error = null)
+            _state.value = _state.value.copy(
+                isLoading = true,
+                error = null,
+                showHindiClearConfirmation = false
+            )
             try {
+                // Clear Hindi count (set to 0) in both local and remote storage
                 geetaRepository.updateHindiCount(0L)
-                _state.value = _state.value.copy(isLoading = false)
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    hindiCount = "0",
+                    isHindiValid = false // Disabled because value is 0 (< 1)
+                )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
@@ -125,16 +138,21 @@ class EditViewModel(
         }
     }
 
-    private fun clearEnglishCount() {
-        _state.value = _state.value.copy(
-            englishCount = "0",
-            isEnglishValid = true
-        )
+    fun confirmEnglishClear() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true, error = null)
+            _state.value = _state.value.copy(
+                isLoading = true,
+                error = null,
+                showEnglishClearConfirmation = false
+            )
             try {
+                // Clear English count (set to 0) in both local and remote storage
                 geetaRepository.updateEnglishCount(0L)
-                _state.value = _state.value.copy(isLoading = false)
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    englishCount = "0",
+                    isEnglishValid = false // Disabled because value is 0 (< 1)
+                )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
@@ -147,7 +165,9 @@ class EditViewModel(
     fun dismissConfirmation() {
         _state.value = _state.value.copy(
             showHindiConfirmation = false,
-            showEnglishConfirmation = false
+            showEnglishConfirmation = false,
+            showHindiClearConfirmation = false,
+            showEnglishClearConfirmation = false
         )
     }
 

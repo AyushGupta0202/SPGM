@@ -38,12 +38,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-    val authRepository = AuthRepository(androidx.compose.ui.platform.LocalContext.current)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val authRepository = AuthRepository(context)
     var startDestination by remember { mutableStateOf(Screen.Signup.route) }
 
     LaunchedEffect(Unit) {
+        // For unsigned/logged out users, signup screen is mandatory
+        // Only skip if user is logged in or has explicitly skipped auth
         if (authRepository.isUserLoggedIn() || authRepository.shouldSkipAuth()) {
             startDestination = Screen.Home.route
+        } else {
+            startDestination = Screen.Signup.route
         }
     }
 
@@ -55,7 +60,7 @@ fun AppNavigation() {
             SignupScreen(
                 onNavigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Signup.route) { inclusive = true }
+                        popUpTo(Screen.Signup.route)
                     }
                 },
                 onNavigateToName = { name ->
@@ -68,7 +73,7 @@ fun AppNavigation() {
             LoginScreen(
                 onNavigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
+                        popUpTo(Screen.Login.route)
                     }
                 }
             )
@@ -78,6 +83,9 @@ fun AppNavigation() {
             HomeScreen(
                 onNavigateToEdit = {
                     navController.navigate(Screen.Edit.route)
+                },
+                onNavigateToSignup = {
+                    navController.navigate(Screen.Signup.route)
                 }
             )
         }

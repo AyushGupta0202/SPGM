@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import spog.krsna.sp_gm.data.local.GeetaCountPreferences
 import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
@@ -25,6 +27,7 @@ import spog.krsna.sp_gm.ui.theme.*
 @Composable
 fun HomeScreen(
     onNavigateToEdit: () -> Unit,
+    onNavigateToSignup: () -> Unit,
     viewModel: HomeViewModel = viewModel(
         factory = HomeViewModelFactory(
             GeetaRepository(
@@ -58,6 +61,13 @@ fun HomeScreen(
                     containerColor = MaterialTheme.colorScheme.primary
                 ),
                 actions = {
+                    IconButton(onClick = { onNavigateToSignup() }) {
+                        Icon(
+                            Icons.Default.Person, 
+                            contentDescription = "Profile",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                     IconButton(onClick = { viewModel.handleIntent(HomeIntent.NavigateToEdit) }) {
                         Icon(
                             Icons.Default.Settings, 
@@ -68,7 +78,8 @@ fun HomeScreen(
                 }
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0.dp)
     ) { padding ->
         Box(
             modifier = Modifier

@@ -7,6 +7,8 @@ data class EditState(
     val isEnglishValid: Boolean = false,
     val showHindiConfirmation: Boolean = false,
     val showEnglishConfirmation: Boolean = false,
+    val showHindiClearConfirmation: Boolean = false,
+    val showEnglishClearConfirmation: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
     val navigateBack: Boolean = false
