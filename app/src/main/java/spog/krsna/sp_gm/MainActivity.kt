@@ -5,19 +5,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import org.koin.compose.koinInject
-import spog.krsna.sp_gm.data.repository.AuthRepository
+import org.koin.androidx.compose.koinViewModel
 import spog.krsna.sp_gm.presentation.edit.EditScreen
 import spog.krsna.sp_gm.presentation.home.HomeScreen
 import spog.krsna.sp_gm.presentation.login.LoginScreen
+import spog.krsna.sp_gm.MainViewModel
 import spog.krsna.sp_gm.presentation.navigation.Screen
 import spog.krsna.sp_gm.presentation.signup.SignupScreen
 import spog.krsna.sp_gm.ui.theme.SPGMTheme
@@ -37,22 +34,15 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-    val authRepository: AuthRepository = org.koin.compose.koinInject()
-    var startDestination by remember { mutableStateOf(Screen.Signup.route) }
+    val mainViewModel: MainViewModel = koinViewModel()
+    val startDestination by mainViewModel.startDestination.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        // For unsigned/logged out users, signup screen is mandatory
-        // Only skip if user is logged in or has explicitly skipped auth
-        if (authRepository.isUserLoggedIn() || authRepository.shouldSkipAuth()) {
-            startDestination = Screen.Home.route
-        } else {
-            startDestination = Screen.Signup.route
-        }
-    }
+    // Wait for start destination to be determined
+    val destination = startDestination ?: Screen.Signup.route
 
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = destination
     ) {
         composable(Screen.Signup.route) {
             SignupScreen(

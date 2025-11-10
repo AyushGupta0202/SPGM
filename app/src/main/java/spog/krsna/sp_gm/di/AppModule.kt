@@ -2,9 +2,6 @@ package spog.krsna.sp_gm.di
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import org.koin.android.ext.koin.androidApplication
-import org.koin.android.ext.koin.androidContext
-import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.androidx.viewmodel.dsl.viewModelOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -15,6 +12,7 @@ import spog.krsna.sp_gm.data.repository.GeetaRepository
 import spog.krsna.sp_gm.presentation.edit.EditViewModel
 import spog.krsna.sp_gm.presentation.home.HomeViewModel
 import spog.krsna.sp_gm.presentation.login.LoginViewModel
+import spog.krsna.sp_gm.MainViewModel
 import spog.krsna.sp_gm.presentation.signup.SignupViewModel
 
 val appModule = module {
@@ -23,7 +21,6 @@ val appModule = module {
 
     // Singleton: FirebaseGeetaRepository
     singleOf(::FirebaseGeetaRepository)
-
     
     // Singleton: AuthRepository
     singleOf(::AuthRepository)
@@ -43,6 +40,7 @@ val appModule = module {
     }
     
     // ViewModels
+    viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::EditViewModel)
     viewModelOf(::LoginViewModel)
