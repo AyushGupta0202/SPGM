@@ -209,7 +209,8 @@ fun EditScreen(
         factory = EditViewModelFactory(
             GeetaRepository(
                 GeetaCountPreferences(LocalContext.current),
-                FirebaseGeetaRepository()
+                FirebaseGeetaRepository(),
+                rememberCoroutineScope()
             ),
             initialCounts
         )

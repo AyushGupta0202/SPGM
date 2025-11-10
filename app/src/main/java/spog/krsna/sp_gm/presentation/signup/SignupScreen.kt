@@ -6,7 +6,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -14,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -22,15 +20,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
 import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.repository.AuthRepository
-import spog.krsna.sp_gm.data.repository.GeetaRepository
-import spog.krsna.sp_gm.ui.theme.*
 
 @Composable
 fun SignupScreen(
@@ -38,11 +32,7 @@ fun SignupScreen(
     onNavigateToName: (String?) -> Unit,
     viewModel: SignupViewModel = viewModel(
         factory = SignupViewModelFactory(
-            AuthRepository(LocalContext.current),
-            GeetaRepository(
-                spog.krsna.sp_gm.data.local.GeetaCountPreferences(LocalContext.current),
-                spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository()
-            )
+            AuthRepository(LocalContext.current)
         )
     )
 ) {
@@ -540,8 +530,7 @@ fun NameInputScreen(
 }
 
 class SignupViewModelFactory(
-    private val authRepository: AuthRepository,
-    private val geetaRepository: GeetaRepository
+    private val authRepository: AuthRepository
 ) : androidx.lifecycle.ViewModelProvider.Factory {
     override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SignupViewModel::class.java)) {

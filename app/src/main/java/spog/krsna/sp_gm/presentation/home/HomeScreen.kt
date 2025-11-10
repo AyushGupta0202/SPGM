@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import spog.krsna.sp_gm.data.local.GeetaCountPreferences
 import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
@@ -32,12 +33,13 @@ fun HomeScreen(
         factory = HomeViewModelFactory(
             GeetaRepository(
                 GeetaCountPreferences(LocalContext.current),
-                FirebaseGeetaRepository()
+                FirebaseGeetaRepository(),
+                rememberCoroutineScope()
             )
         )
     )
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.navigateToEdit) {
         if (state.navigateToEdit) {

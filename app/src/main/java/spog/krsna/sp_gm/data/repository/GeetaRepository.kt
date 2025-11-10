@@ -1,16 +1,38 @@
 package spog.krsna.sp_gm.data.repository
 
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import spog.krsna.sp_gm.data.local.GeetaCountPreferences
 import spog.krsna.sp_gm.data.model.GeetaCount
 import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
 
 class GeetaRepository(
     private val localPreferences: GeetaCountPreferences,
-    private val remoteRepository: FirebaseGeetaRepository
+    private val remoteRepository: FirebaseGeetaRepository,
+    private val coroutineScope: CoroutineScope
 ) {
-    val geetaCount: Flow<GeetaCount> = localPreferences.geetaCount
+    private val _geetaCount = MutableStateFlow(GeetaCount())
+    val geetaCount: StateFlow<GeetaCount> = _geetaCount.asStateFlow()
+
+    init {
+        coroutineScope.launch {
+            localPreferences
+                .geetaCount
+                .distinctUntilChanged()
+                .onEach {
+                    _geetaCount.update { it }
+                }
+                .stateIn(coroutineScope)
+        }
+    }
 
     suspend fun incrementHindiCount() {
         localPreferences.incrementHindiCount()

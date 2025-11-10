@@ -10,12 +10,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import spog.krsna.sp_gm.data.model.GeetaCount
+import spog.krsna.sp_gm.data.local.GeetaCountPreferences
+import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
 import spog.krsna.sp_gm.data.repository.AuthRepository
+import spog.krsna.sp_gm.data.repository.GeetaRepository
 import spog.krsna.sp_gm.presentation.edit.EditScreen
 import spog.krsna.sp_gm.presentation.home.HomeScreen
 import spog.krsna.sp_gm.presentation.login.LoginScreen
@@ -94,12 +98,13 @@ fun AppNavigation() {
             // Get current counts from HomeViewModel or pass as argument
             // For now, using default values - this should be improved to pass actual counts
             // The EditViewModel will initialize with these counts and prefill the text fields
-            val context = androidx.compose.ui.platform.LocalContext.current
-            val geetaRepository = spog.krsna.sp_gm.data.repository.GeetaRepository(
-                spog.krsna.sp_gm.data.local.GeetaCountPreferences(context),
-                spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository()
+            val context = LocalContext.current
+            val geetaRepository = GeetaRepository(
+                GeetaCountPreferences(context),
+                FirebaseGeetaRepository(),
+                rememberCoroutineScope()
             )
-            val currentCounts by geetaRepository.geetaCount.collectAsState(initial = GeetaCount())
+            val currentCounts by geetaRepository.geetaCount.collectAsState()
             
             EditScreen(
                 initialCounts = currentCounts,
