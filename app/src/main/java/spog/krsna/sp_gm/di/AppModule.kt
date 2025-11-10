@@ -1,5 +1,7 @@
 package spog.krsna.sp_gm.di
 
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import org.koin.androidx.viewmodel.dsl.viewModelOf
@@ -16,6 +18,16 @@ import spog.krsna.sp_gm.MainViewModel
 import spog.krsna.sp_gm.presentation.signup.SignupViewModel
 
 val appModule = module {
+    // Singleton: FirebaseFirestore
+    single<FirebaseFirestore> {
+        FirebaseFirestore.getInstance()
+    }
+    
+    // Singleton: FirebaseAuth
+    single<FirebaseAuth> {
+        FirebaseAuth.getInstance()
+    }
+    
     // Singleton: GeetaCountPreferences
     singleOf(::GeetaCountPreferences)
 
