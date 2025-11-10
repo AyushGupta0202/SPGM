@@ -35,7 +35,7 @@ class EditViewModel(
     }
 
     private fun updateHindiCount(count: String) {
-        val isValid = count.toLongOrNull()?.let { it >= 1 } ?: false
+        val isValid = count.toLongOrNull()?.let { it >= 1 && it <= 10000 } ?: false
         _state.value = _state.value.copy(
             hindiCount = count,
             isHindiValid = isValid
@@ -43,7 +43,7 @@ class EditViewModel(
     }
 
     private fun updateEnglishCount(count: String) {
-        val isValid = count.toLongOrNull()?.let { it >= 1 } ?: false
+        val isValid = count.toLongOrNull()?.let { it >= 1 && it <= 10000 } ?: false
         _state.value = _state.value.copy(
             englishCount = count,
             isEnglishValid = isValid
