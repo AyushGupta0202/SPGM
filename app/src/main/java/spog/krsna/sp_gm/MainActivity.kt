@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,8 +85,16 @@ fun AppNavigation() {
         composable(Screen.Edit.route) {
             // Get current counts from HomeViewModel or pass as argument
             // For now, using default values - this should be improved to pass actual counts
+            // The EditViewModel will initialize with these counts and prefill the text fields
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val geetaRepository = spog.krsna.sp_gm.data.repository.GeetaRepository(
+                spog.krsna.sp_gm.data.local.GeetaCountPreferences(context),
+                spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository()
+            )
+            val currentCounts by geetaRepository.geetaCount.collectAsState(initial = GeetaCount())
+            
             EditScreen(
-                initialCounts = GeetaCount(),
+                initialCounts = currentCounts,
                 onNavigateBack = {
                     navController.popBackStack()
                 }

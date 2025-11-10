@@ -106,6 +106,64 @@ class FirebaseGeetaRepository(
         }
     }
 
+    suspend fun updateHindiCount(count: Long) {
+        val userId = getUserId() ?: return
+        try {
+            firestore.collection("users")
+                .document(userId)
+                .collection("geeta_counts")
+                .document("counts")
+                .get()
+                .await()
+                .let { document ->
+                    val currentEnglish = document.getLong("english") ?: 0L
+                    firestore.collection("users")
+                        .document(userId)
+                        .collection("geeta_counts")
+                        .document("counts")
+                        .set(mapOf("hindi" to count, "english" to currentEnglish))
+                        .await()
+                }
+        } catch (e: Exception) {
+            // If document doesn't exist, create it
+            firestore.collection("users")
+                .document(userId)
+                .collection("geeta_counts")
+                .document("counts")
+                .set(mapOf("hindi" to count, "english" to 0L))
+                .await()
+        }
+    }
+
+    suspend fun updateEnglishCount(count: Long) {
+        val userId = getUserId() ?: return
+        try {
+            firestore.collection("users")
+                .document(userId)
+                .collection("geeta_counts")
+                .document("counts")
+                .get()
+                .await()
+                .let { document ->
+                    val currentHindi = document.getLong("hindi") ?: 0L
+                    firestore.collection("users")
+                        .document(userId)
+                        .collection("geeta_counts")
+                        .document("counts")
+                        .set(mapOf("hindi" to currentHindi, "english" to count))
+                        .await()
+                }
+        } catch (e: Exception) {
+            // If document doesn't exist, create it
+            firestore.collection("users")
+                .document(userId)
+                .collection("geeta_counts")
+                .document("counts")
+                .set(mapOf("hindi" to 0L, "english" to count))
+                .await()
+        }
+    }
+
     suspend fun syncFromRemote(localCounts: GeetaCount): GeetaCount {
         val remoteCounts = getCounts() ?: return localCounts
         // Merge: take the maximum of local and remote

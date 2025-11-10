@@ -27,6 +27,16 @@ class GeetaRepository(
         remoteRepository.setCounts(hindi, english)
     }
 
+    suspend fun updateHindiCount(count: Long) {
+        localPreferences.updateHindiCount(count)
+        remoteRepository.updateHindiCount(count)
+    }
+
+    suspend fun updateEnglishCount(count: Long) {
+        localPreferences.updateEnglishCount(count)
+        remoteRepository.updateEnglishCount(count)
+    }
+
     suspend fun sync() {
         val localCounts = geetaCount.first()
         val syncedCounts = remoteRepository.syncFromRemote(localCounts)

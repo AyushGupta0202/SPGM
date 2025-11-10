@@ -28,6 +28,8 @@ class EditViewModel(
             is EditIntent.UpdateEnglishCount -> updateEnglishCount(intent.count)
             is EditIntent.ConfirmHindiUpdate -> confirmHindiUpdate()
             is EditIntent.ConfirmEnglishUpdate -> confirmEnglishUpdate()
+            is EditIntent.ClearHindiCount -> clearHindiCount()
+            is EditIntent.ClearEnglishCount -> clearEnglishCount()
             is EditIntent.NavigateBack -> navigateBack()
         }
     }
@@ -71,8 +73,8 @@ class EditViewModel(
                 showHindiConfirmation = false
             )
             try {
-                val currentEnglish = _state.value.englishCount.toLongOrNull() ?: 0L
-                geetaRepository.setCounts(count, currentEnglish)
+                // Only update Hindi count, keep English unchanged
+                geetaRepository.updateHindiCount(count)
                 _state.value = _state.value.copy(isLoading = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -92,13 +94,51 @@ class EditViewModel(
                 showEnglishConfirmation = false
             )
             try {
-                val currentHindi = _state.value.hindiCount.toLongOrNull() ?: 0L
-                geetaRepository.setCounts(currentHindi, count)
+                // Only update English count, keep Hindi unchanged
+                geetaRepository.updateEnglishCount(count)
                 _state.value = _state.value.copy(isLoading = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
                     error = e.message ?: "Update failed"
+                )
+            }
+        }
+    }
+
+    private fun clearHindiCount() {
+        _state.value = _state.value.copy(
+            hindiCount = "0",
+            isHindiValid = true
+        )
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true, error = null)
+            try {
+                geetaRepository.updateHindiCount(0L)
+                _state.value = _state.value.copy(isLoading = false)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    error = e.message ?: "Clear failed"
+                )
+            }
+        }
+    }
+
+    private fun clearEnglishCount() {
+        _state.value = _state.value.copy(
+            englishCount = "0",
+            isEnglishValid = true
+        )
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true, error = null)
+            try {
+                geetaRepository.updateEnglishCount(0L)
+                _state.value = _state.value.copy(isLoading = false)
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    error = e.message ?: "Clear failed"
                 )
             }
         }

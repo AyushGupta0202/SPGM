@@ -5,6 +5,8 @@ sealed class EditIntent {
     data class UpdateEnglishCount(val count: String) : EditIntent()
     object ConfirmHindiUpdate : EditIntent()
     object ConfirmEnglishUpdate : EditIntent()
+    object ClearHindiCount : EditIntent()
+    object ClearEnglishCount : EditIntent()
     object NavigateBack : EditIntent()
 }
 
