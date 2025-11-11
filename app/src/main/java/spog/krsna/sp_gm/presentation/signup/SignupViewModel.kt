@@ -9,9 +9,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import spog.krsna.sp_gm.data.repository.AuthRepository
+import spog.krsna.sp_gm.data.repository.GeetaRepository
 
 class SignupViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val geetaRepository: GeetaRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SignupState())
@@ -39,6 +41,8 @@ class SignupViewModel(
             _state.value = _state.value.copy(isLoading = true, error = null, isEmailSignup = true)
             val result = authRepository.signUpWithEmail(email, password)
             result.onSuccess {
+                // Sync remote data on successful signup (first time user)
+                geetaRepository.syncOnLogin()
                 _state.value = _state.value.copy(
                     isLoading = false,
                     needsName = true,
@@ -65,6 +69,8 @@ class SignupViewModel(
                 viewModelScope.launch {
                     val result = authRepository.signInWithPhoneCredential(credential)
                     result.onSuccess {
+                        // Sync remote data on successful signup
+                        geetaRepository.syncOnLogin()
                         _state.value = _state.value.copy(
                             isLoading = false,
                             needsName = true,
@@ -108,6 +114,8 @@ class SignupViewModel(
                 _state.value = _state.value.copy(isLoading = true, error = null)
                 val result = authRepository.signInWithPhoneCredential(credential)
                 result.onSuccess {
+                    // Sync remote data on successful signup
+                    geetaRepository.syncOnLogin()
                     _state.value = _state.value.copy(
                         isLoading = false,
                         needsName = true
@@ -172,6 +180,8 @@ class SignupViewModel(
             _state.value = _state.value.copy(isLoading = true, error = null)
             val result = authRepository.signInWithGoogle(account)
             result.onSuccess {
+                // Sync remote data on successful signup/login
+                geetaRepository.syncOnLogin()
                 _state.value = _state.value.copy(
                     isLoading = false,
                     needsName = false, // Google provides name
