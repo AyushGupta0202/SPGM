@@ -12,7 +12,20 @@
           "package_name": "spog.krsna.sp_gm"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "215071985503-sha7itdvqrbcdh547irh6riqfu3tl3pr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "spog.krsna.sp_gm",
+            "certificate_hash": "59670c6ddc2e7b7849918935ee0025b4f4f31e22"
+          }
+        },
+        {
+          "client_id": "215071985503-pjv5muc2p5hqe4ek7vfrp4uk8lm4h870.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCNFauDuaXtr-Bzl-5Ky19YMRQWKQOpK7A"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "215071985503-pjv5muc2p5hqe4ek7vfrp4uk8lm4h870.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
