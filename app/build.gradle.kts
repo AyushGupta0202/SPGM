@@ -1,3 +1,7 @@
+// Load keystore properties
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,10 +9,6 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.ksp)
 }
-
-// Load keystore properties
-import java.util.Properties
-import java.io.FileInputStream
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties()
@@ -109,4 +109,50 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+// Custom task to generate release APK
+tasks.register("generateReleaseApk") {
+    group = "build"
+    description = "Generates a signed release APK with all configured settings"
+    
+    dependsOn("assembleRelease")
+    
+    doLast {
+        val buildDir = layout.buildDirectory.get().asFile
+        val apkFile = file("$buildDir/outputs/apk/release/app-release.apk")
+        
+        if (apkFile.exists()) {
+            val apkSizeMB = String.format("%.2f", apkFile.length() / 1024.0 / 1024.0)
+            println("\n" + "=".repeat(60))
+            println("✅ Release APK generated successfully!")
+            println("=".repeat(60))
+            println("📦 APK Location: ${apkFile.absolutePath}")
+            println("📊 APK Size: $apkSizeMB MB")
+            println("🔐 Signing: Release (using keystore configuration)")
+            
+            // Copy to project root for easy access
+            val rootApkFile = rootProject.file("app-release.apk")
+            try {
+                apkFile.copyTo(rootApkFile, overwrite = true)
+                println("📋 Also copied to: ${rootApkFile.absolutePath}")
+            } catch (e: Exception) {
+                println("⚠️  Could not copy to project root: ${e.message}")
+            }
+            println("=".repeat(60) + "\n")
+        } else {
+            println("\n" + "=".repeat(60))
+            println("❌ Release APK not found at: ${apkFile.absolutePath}")
+            println("⚠️  Build may have failed. Check the build output above.")
+            println("=".repeat(60) + "\n")
+        }
+    }
+}
+
+// Task to clean and generate release APK
+tasks.register("cleanAndGenerateReleaseApk") {
+    group = "build"
+    description = "Cleans the project and generates a fresh signed release APK"
+    
+    dependsOn("clean", "generateReleaseApk")
 }

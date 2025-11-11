@@ -24,46 +24,132 @@ class SignupViewModel(
 
     fun handleIntent(intent: SignupIntent) {
         when (intent) {
+            is SignupIntent.SelectOption -> selectOption(intent.option)
+            is SignupIntent.UpdatePhoneNumber -> updatePhoneNumber(intent.phoneNumber)
+            is SignupIntent.UpdateEmail -> updateEmail(intent.email)
+            is SignupIntent.UpdatePassword -> updatePassword(intent.password)
+            is SignupIntent.UpdateOtpCode -> updateOtpCode(intent.code)
+            is SignupIntent.RequestPhoneOtp -> requestPhoneOtp()
+            is SignupIntent.ConfirmPhoneOtp -> confirmPhoneOtp()
+            is SignupIntent.CancelPhoneConfirmation -> cancelPhoneConfirmation()
             is SignupIntent.SignUpWithEmail -> signUpWithEmail(intent.email, intent.password)
-            is SignupIntent.SignUpWithPhone -> signUpWithPhone(intent.phoneNumber)
             is SignupIntent.VerifyPhoneCode -> verifyPhoneCode(intent.code)
             is SignupIntent.SignUpWithGoogle -> {
-                _state.value = _state.value.copy(isGoogleSignup = true)
+                _state.value = _state.value.copy(selectedOption = SignupOption.GOOGLE)
             }
+            is SignupIntent.ResendOtp -> resendOtp()
             is SignupIntent.SaveName -> saveName(intent.name)
             is SignupIntent.Skip -> skip()
             is SignupIntent.NavigateToHome -> navigateToHome()
         }
     }
 
-    private fun signUpWithEmail(email: String, password: String) {
-        viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true, error = null, isEmailSignup = true)
-            val result = authRepository.signUpWithEmail(email, password)
-            result.onSuccess {
-                // Sync remote data on successful signup (first time user)
-                geetaRepository.syncOnLogin()
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    needsName = true,
-                    isEmailSignup = false
-                )
-            }.onFailure { exception ->
-                _state.value = _state.value.copy(
-                    isLoading = false,
-                    error = exception.message ?: "Sign up failed",
-                    isEmailSignup = false
-                )
-            }
+    private fun selectOption(option: SignupOption) {
+        _state.value = _state.value.copy(
+            selectedOption = option,
+            error = null,
+            otpError = false
+        )
+        if (option == SignupOption.GOOGLE) {
+            // Google sign-in will be handled in the UI
         }
     }
 
-    private fun signUpWithPhone(phoneNumber: String) {
-        _state.value = _state.value.copy(isLoading = true, error = null, phoneNumber = phoneNumber, isPhoneSignup = true)
-        // Phone verification will be handled in the UI with activity reference
+    private fun updatePhoneNumber(phoneNumber: String) {
+        // Store only digits - don't add +91 prefix to the input value
+        // +91 will be added only when sending OTP
+        val digitsOnly = phoneNumber.filter { it.isDigit() }
+        _state.value = _state.value.copy(
+            phoneNumber = digitsOnly, // Store only digits, no prefix
+            error = null
+        )
     }
-    
+
+    /**
+     * Format phone number with +91 prefix for Firebase
+     * This is called when sending OTP, not when updating the input
+     */
+    fun formatPhoneNumberForFirebase(phone: String): String {
+        // Remove all non-digits
+        val digits = phone.filter { it.isDigit() }
+        
+        // If starts with 91, add +
+        if (digits.startsWith("91") && digits.length >= 12) {
+            return "+$digits"
+        }
+        
+        // If 10 digits, assume Indian number and add +91
+        if (digits.length == 10) {
+            return "+91$digits"
+        }
+        
+        // If already has +91, return as is
+        if (phone.startsWith("+91")) {
+            return phone
+        }
+        
+        // Otherwise, add +91 prefix
+        if (digits.isNotEmpty() && !phone.startsWith("+")) {
+            return "+91$digits"
+        }
+        
+        return phone
+    }
+
+    private fun updateEmail(email: String) {
+        _state.value = _state.value.copy(
+            email = email,
+            error = null
+        )
+    }
+
+    private fun updatePassword(password: String) {
+        _state.value = _state.value.copy(
+            password = password,
+            error = null
+        )
+    }
+
+    private fun updateOtpCode(code: String) {
+        // Limit to 6 digits
+        val digitsOnly = code.filter { it.isDigit() }.take(6)
+        _state.value = _state.value.copy(
+            otpCode = digitsOnly,
+            otpError = false,
+            error = null
+        )
+        
+        // Auto-verify when 6 digits are entered
+        if (digitsOnly.length == 6) {
+            verifyPhoneCode(digitsOnly)
+        }
+    }
+
+    private fun requestPhoneOtp() {
+        val phone = _state.value.phoneNumber
+        if (phone.isBlank() || phone.length < 10) {
+            _state.value = _state.value.copy(
+                error = "Please enter a valid phone number"
+            )
+            return
+        }
+        // Show confirmation dialog
+        _state.value = _state.value.copy(
+            showPhoneConfirmationDialog = true
+        )
+    }
+
+    private fun confirmPhoneOtp() {
+        _state.value = _state.value.copy(
+            showPhoneConfirmationDialog = false,
+            isLoading = true
+        )
+        // OTP sending will be handled in the UI with activity reference
+    }
+
     fun sendPhoneVerificationCode(phoneNumber: String, activity: android.app.Activity) {
+        // Format phone number with +91 prefix before sending
+        val formattedPhone = formatPhoneNumberForFirebase(phoneNumber)
         val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
             override fun onVerificationCompleted(credential: PhoneAuthCredential) {
                 viewModelScope.launch {
@@ -74,13 +160,13 @@ class SignupViewModel(
                         _state.value = _state.value.copy(
                             isLoading = false,
                             needsName = true,
-                            isPhoneSignup = false
+                            showOtpScreen = false
                         )
                     }.onFailure { exception ->
                         _state.value = _state.value.copy(
                             isLoading = false,
                             error = exception.message ?: "Phone verification failed",
-                            isPhoneSignup = false
+                            showOtpScreen = false
                         )
                     }
                 }
@@ -90,7 +176,7 @@ class SignupViewModel(
                 _state.value = _state.value.copy(
                     isLoading = false,
                     error = e.message ?: "Phone verification failed",
-                    isPhoneSignup = false
+                    showOtpScreen = false
                 )
             }
 
@@ -100,32 +186,99 @@ class SignupViewModel(
                 _state.value = _state.value.copy(
                     isLoading = false,
                     verificationId = verificationId,
-                    isPhoneSignup = false
+                    showOtpScreen = true,
+                    otpCode = "",
+                    otpError = false
                 )
             }
         }
-        authRepository.sendPhoneVerificationCode(phoneNumber, activity, callbacks)
+        authRepository.sendPhoneVerificationCode(formattedPhone, activity, callbacks)
+    }
+
+    private fun cancelPhoneConfirmation() {
+        _state.value = _state.value.copy(
+            showPhoneConfirmationDialog = false
+        )
     }
 
     private fun verifyPhoneCode(code: String) {
         verificationId?.let { id ->
             val credential = PhoneAuthProvider.getCredential(id, code)
             viewModelScope.launch {
-                _state.value = _state.value.copy(isLoading = true, error = null)
+                _state.value = _state.value.copy(
+                    isLoading = true,
+                    error = null,
+                    otpError = false
+                )
                 val result = authRepository.signInWithPhoneCredential(credential)
                 result.onSuccess {
                     // Sync remote data on successful signup
                     geetaRepository.syncOnLogin()
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        needsName = true
+                        needsName = true,
+                        showOtpScreen = false
                     )
                 }.onFailure { exception ->
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = exception.message ?: "Code verification failed"
+                        otpError = true,
+                        error = exception.message ?: "Invalid OTP. Please try again.",
+                        otpCode = "" // Clear OTP on error
                     )
                 }
+            }
+        } ?: run {
+            _state.value = _state.value.copy(
+                otpError = true,
+                error = "Verification ID not found. Please request OTP again."
+            )
+        }
+    }
+
+    private fun resendOtp() {
+        val phone = _state.value.phoneNumber
+        if (phone.isNotBlank() && verificationId != null) {
+            // Resend logic would go here if we had the activity reference
+            // For now, just clear error and show message
+            _state.value = _state.value.copy(
+                error = "Please use the resend functionality from the OTP screen",
+                otpError = false
+            )
+        }
+    }
+
+    fun resendOtpWithActivity(activity: android.app.Activity) {
+        val phone = _state.value.phoneNumber
+        if (phone.isNotBlank()) {
+            _state.value = _state.value.copy(
+                isLoading = true,
+                error = null,
+                otpError = false,
+                otpCode = ""
+            )
+            // Format phone with +91 before sending
+            val formattedPhone = formatPhoneNumberForFirebase(phone)
+            sendPhoneVerificationCode(formattedPhone, activity)
+        }
+    }
+
+    private fun signUpWithEmail(email: String, password: String) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true, error = null)
+            val result = authRepository.signUpWithEmail(email, password)
+            result.onSuccess {
+                // Sync remote data on successful signup (first time user)
+                geetaRepository.syncOnLogin()
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    needsName = true
+                )
+            }.onFailure { exception ->
+                _state.value = _state.value.copy(
+                    isLoading = false,
+                    error = exception.message ?: "Sign up failed"
+                )
             }
         }
     }
@@ -160,7 +313,7 @@ class SignupViewModel(
     }
 
     fun clearError() {
-        _state.value = _state.value.copy(error = null)
+        _state.value = _state.value.copy(error = null, otpError = false)
     }
 
     fun clearNavigation() {
@@ -168,7 +321,7 @@ class SignupViewModel(
     }
 
     fun clearGoogleSignupState() {
-        _state.value = _state.value.copy(isGoogleSignup = false)
+        // Google signup handled in UI
     }
 
     fun getGoogleSignInIntent(): android.content.Intent {
@@ -196,4 +349,3 @@ class SignupViewModel(
         }
     }
 }
-

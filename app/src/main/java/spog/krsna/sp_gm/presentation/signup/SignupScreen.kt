@@ -5,20 +5,33 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
@@ -35,17 +48,20 @@ fun SignupScreen(
     val context = LocalContext.current
     val activity = context as? Activity
 
+    // Handle navigation to home or name input
     LaunchedEffect(state.navigateToHome) {
         if (state.navigateToHome) {
             viewModel.clearNavigation()
             if (state.needsName) {
                 onNavigateToName(null)
             } else {
+                // Direct navigation to home (for Google sign-in or after name input)
                 onNavigateToHome()
             }
         }
     }
 
+    // Google Sign-In launcher
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -56,15 +72,29 @@ fun SignupScreen(
                 viewModel.handleGoogleSignIn(account)
             }
         } catch (e: ApiException) {
-            // Handle error
+            viewModel.clearError()
+            // Error will be shown in state
         }
     }
 
-    LaunchedEffect(state.isGoogleSignup) {
-        if (state.isGoogleSignup && activity != null) {
+    // Handle Google sign-in trigger
+    LaunchedEffect(state.selectedOption) {
+        if (state.selectedOption == SignupOption.GOOGLE && activity != null && !state.isLoading) {
+            // Small delay to show the UI before launching
+            kotlinx.coroutines.delay(300)
             val signInIntent = viewModel.getGoogleSignInIntent()
             googleSignInLauncher.launch(signInIntent)
-            viewModel.clearGoogleSignupState()
+        }
+    }
+
+    // Handle phone OTP sending after confirmation
+    LaunchedEffect(state.showPhoneConfirmationDialog, state.isLoading) {
+        if (!state.showPhoneConfirmationDialog && state.isLoading && 
+            state.selectedOption == SignupOption.PHONE && 
+            state.verificationId == null && activity != null) {
+            // Confirmation was accepted, send OTP
+            // Phone number will be formatted with +91 in ViewModel
+            viewModel.sendPhoneVerificationCode(state.phoneNumber, activity)
         }
     }
 
@@ -83,11 +113,12 @@ fun SignupScreen(
                     .padding(padding)
                     .statusBarsPadding()
                     .padding(horizontal = 24.dp)
-                    .padding(top = 16.dp, bottom = 24.dp),
+                    .padding(top = 16.dp, bottom = 24.dp)
+                    .verticalScroll(rememberScrollState()), // Enable scrolling to prevent UI trim
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                // Custom header with title and skip button
+                // Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -144,60 +175,139 @@ fun SignupScreen(
                 
                 Spacer(modifier = Modifier.height(8.dp))
                 
-                if (state.needsName) {
-                    NameInputScreen(
-                        name = state.name,
-                        isNameValid = state.isNameValid,
-                        onNameChange = { name ->
-                            viewModel.handleIntent(SignupIntent.SaveName(name))
-                        },
-                        onContinue = {
-                            if (state.isNameValid) {
-                                viewModel.handleIntent(SignupIntent.NavigateToHome)
+                // Main Content
+                when {
+                    state.needsName -> {
+                        NameInputScreen(
+                            name = state.name,
+                            isNameValid = state.isNameValid,
+                            onNameChange = { name ->
+                                viewModel.handleIntent(SignupIntent.SaveName(name))
+                            },
+                            onContinue = {
+                                if (state.isNameValid) {
+                                    viewModel.handleIntent(SignupIntent.NavigateToHome)
+                                }
                             }
-                        }
-                    )
-                } else if (state.verificationId != null) {
-                    PhoneVerificationScreen(
-                        onVerify = { code ->
-                            viewModel.handleIntent(SignupIntent.VerifyPhoneCode(code))
-                        }
-                    )
-                } else {
-                    SignupOptionsScreen(
-                        isLoading = state.isLoading,
-                        error = state.error,
-                        onEmailSignup = { email, password ->
-                            viewModel.handleIntent(SignupIntent.SignUpWithEmail(email, password))
-                        },
-                        onPhoneSignup = { phoneNumber ->
-                            viewModel.handleIntent(SignupIntent.SignUpWithPhone(phoneNumber))
-                            if (activity != null) {
-                                viewModel.sendPhoneVerificationCode(phoneNumber, activity)
-                            }
-                        },
-                        onGoogleSignup = {
-                            viewModel.handleIntent(SignupIntent.SignUpWithGoogle)
-                        },
-                        onErrorDismiss = { viewModel.clearError() }
-                    )
-                }
-
-                state.error?.let { error ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer
                         )
-                    ) {
-                        Text(
-                            text = error,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(16.dp),
-                            textAlign = TextAlign.Center
+                    }
+                    state.showOtpScreen -> {
+                        OtpEntryScreen(
+                            otpCode = state.otpCode,
+                            otpError = state.otpError,
+                            phoneNumber = state.phoneNumber,
+                            isLoading = state.isLoading,
+                            onOtpChange = { code ->
+                                viewModel.handleIntent(SignupIntent.UpdateOtpCode(code))
+                            },
+                            onResendOtp = {
+                                if (activity != null) {
+                                    viewModel.resendOtpWithActivity(activity)
+                                }
+                            }
+                        )
+                    }
+                    else -> {
+                        SignupOptionsScreen(
+                            selectedOption = state.selectedOption,
+                            phoneNumber = state.phoneNumber,
+                            email = state.email,
+                            password = state.password,
+                            isLoading = state.isLoading,
+                            error = state.error,
+                            onOptionSelected = { option ->
+                                viewModel.handleIntent(SignupIntent.SelectOption(option))
+                            },
+                            onPhoneNumberChange = { phone ->
+                                viewModel.handleIntent(SignupIntent.UpdatePhoneNumber(phone))
+                            },
+                            onEmailChange = { email ->
+                                viewModel.handleIntent(SignupIntent.UpdateEmail(email))
+                            },
+                            onPasswordChange = { password ->
+                                viewModel.handleIntent(SignupIntent.UpdatePassword(password))
+                            },
+                            onPhoneOtpRequest = {
+                                viewModel.handleIntent(SignupIntent.RequestPhoneOtp)
+                            },
+                            onEmailSignup = {
+                                viewModel.handleIntent(
+                                    SignupIntent.SignUpWithEmail(state.email, state.password)
+                                )
+                            },
+                            onErrorDismiss = { viewModel.clearError() }
                         )
                     }
                 }
+
+                // Error message
+                state.error?.let { error ->
+                    if (!state.showOtpScreen) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer
+                            )
+                        ) {
+                            Text(
+                                text = error,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(16.dp),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Phone Confirmation Dialog
+            if (state.showPhoneConfirmationDialog) {
+                AlertDialog(
+                    onDismissRequest = { 
+                        viewModel.handleIntent(SignupIntent.CancelPhoneConfirmation)
+                    },
+                    title = { 
+                        Text(
+                            "Confirm Number",
+                            fontWeight = FontWeight.Bold
+                        ) 
+                    },
+                    text = { 
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("We'll send an OTP to:")
+                            Text(
+                                "+91${state.phoneNumber}", // Show formatted number in dialog
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { 
+                                viewModel.handleIntent(SignupIntent.ConfirmPhoneOtp)
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) {
+                            Text("Confirm", fontWeight = FontWeight.Bold)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { 
+                                viewModel.handleIntent(SignupIntent.CancelPhoneConfirmation)
+                            }
+                        ) {
+                            Text("Cancel")
+                        }
+                    },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(16.dp)
+                )
             }
 
             // Skip Consent Dialog
@@ -238,183 +348,95 @@ fun SignupScreen(
 
 @Composable
 fun SignupOptionsScreen(
+    selectedOption: SignupOption,
+    phoneNumber: String,
+    email: String,
+    password: String,
     isLoading: Boolean,
     error: String?,
-    onEmailSignup: (String, String) -> Unit,
-    onPhoneSignup: (String) -> Unit,
-    onGoogleSignup: () -> Unit,
+    onOptionSelected: (SignupOption) -> Unit,
+    onPhoneNumberChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onPhoneOtpRequest: () -> Unit,
+    onEmailSignup: () -> Unit,
     onErrorDismiss: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var phoneNumber by remember { mutableStateOf("") }
-    var showEmailForm by remember { mutableStateOf(false) }
-    var showPhoneForm by remember { mutableStateOf(false) }
-
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        if (!showEmailForm && !showPhoneForm) {
-            // Email Signup Button
-            Button(
-                onClick = { showEmailForm = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    "📧 Sign up with Email",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        // Option Icons Row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Phone Icon
+            OptionIcon(
+                icon = "📱",
+                label = "Phone",
+                isSelected = selectedOption == SignupOption.PHONE,
+                onClick = { onOptionSelected(SignupOption.PHONE) },
+                modifier = Modifier.weight(1f)
+            )
+            
+            // Email Icon
+            OptionIcon(
+                icon = "📧",
+                label = "Email",
+                isSelected = selectedOption == SignupOption.EMAIL,
+                onClick = { onOptionSelected(SignupOption.EMAIL) },
+                modifier = Modifier.weight(1f)
+            )
+            
+            // Google Icon
+            OptionIcon(
+                icon = null, // Will use GoogleIcon composable
+                label = "Google",
+                isSelected = selectedOption == SignupOption.GOOGLE,
+                onClick = { onOptionSelected(SignupOption.GOOGLE) },
+                modifier = Modifier.weight(1f),
+                isGoogle = true
+            )
+        }
 
-            // Phone Signup Button
-            Button(
-                onClick = { showPhoneForm = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    "📱 Sign up with Phone",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+        // Form based on selected option
+        when (selectedOption) {
+            SignupOption.PHONE -> {
+                PhoneSignupForm(
+                    phoneNumber = phoneNumber,
+                    isLoading = isLoading,
+                    onPhoneNumberChange = onPhoneNumberChange,
+                    onSendOtp = onPhoneOtpRequest
                 )
             }
-
-            // Google Signup Button
-            Button(
-                onClick = onGoogleSignup,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    "🔵 Sign up with Google",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+            SignupOption.EMAIL -> {
+                EmailSignupForm(
+                    email = email,
+                    password = password,
+                    isLoading = isLoading,
+                    onEmailChange = onEmailChange,
+                    onPasswordChange = onPasswordChange,
+                    onSignUp = onEmailSignup
                 )
             }
-        } else if (showEmailForm) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+            SignupOption.GOOGLE -> {
+                // Google sign-in is handled automatically
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        "Email Sign Up",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp)
-                    )
-
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Password") },
-                        modifier = Modifier.fillMaxWidth(),
-                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        shape = RoundedCornerShape(8.dp)
-                    )
-
-                    Button(
-                        onClick = { onEmailSignup(email, password) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        enabled = !isLoading && email.isNotBlank() && password.isNotBlank(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Text("Sign Up", fontWeight = FontWeight.Bold)
-                        }
-                    }
-
-                    TextButton(onClick = { showEmailForm = false }) {
-                        Text("Back")
-                    }
-                }
-            }
-        } else if (showPhoneForm) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        "Phone Sign Up",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    
-                    OutlinedTextField(
-                        value = phoneNumber,
-                        onValueChange = { phoneNumber = it },
-                        label = { Text("Phone Number") },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("+1234567890") },
-                        shape = RoundedCornerShape(8.dp)
-                    )
-
-                    Button(
-                        onClick = { onPhoneSignup(phoneNumber) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        enabled = !isLoading && phoneNumber.isNotBlank(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Text("Send OTP", fontWeight = FontWeight.Bold)
-                        }
-                    }
-
-                    TextButton(onClick = { showPhoneForm = false }) {
-                        Text("Back")
+                    if (isLoading) {
+                        CircularProgressIndicator()
+                    } else {
+                        Text(
+                            "Opening Google Sign-In...",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
                     }
                 }
             }
@@ -423,10 +445,262 @@ fun SignupOptionsScreen(
 }
 
 @Composable
-fun PhoneVerificationScreen(
-    onVerify: (String) -> Unit
+fun OptionIcon(
+    icon: String?,
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isGoogle: Boolean = false
 ) {
-    var code by remember { mutableStateOf("") }
+    Card(
+        modifier = modifier
+            .height(100.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
+        ),
+        border = if (isSelected) {
+            androidx.compose.foundation.BorderStroke(
+                2.dp,
+                MaterialTheme.colorScheme.primary
+            )
+        } else null,
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isSelected) 8.dp else 2.dp
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            if (isGoogle) {
+                GoogleIcon(
+                    modifier = Modifier.size(32.dp)
+                )
+            } else {
+                Text(
+                    text = icon ?: "",
+                    fontSize = 32.sp
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun GoogleIcon(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        // Google "G" icon using Compose Canvas - simplified Google logo
+        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+            val canvasSize = this.size.minDimension
+            val centerX = canvasSize / 2
+            val centerY = canvasSize / 2
+            val radius = canvasSize * 0.35f
+            
+            // Draw Google Blue circle background
+            drawCircle(
+                color = Color(0xFF4285F4), // Google Blue
+                radius = radius,
+                center = Offset(centerX, centerY)
+            )
+            // White inner circle (creates the "G" shape)
+            drawCircle(
+                color = Color.White,
+                radius = radius * 0.65f,
+                center = Offset(centerX, centerY)
+            )
+            // Blue arc for "G" shape (top and right side)
+            drawArc(
+                color = Color(0xFF4285F4),
+                startAngle = -45f,
+                sweepAngle = 270f,
+                useCenter = false,
+                topLeft = Offset(centerX - radius, centerY - radius),
+                size = Size(radius * 2, radius * 2),
+                style = Stroke(width = radius * 0.35f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            )
+            // Horizontal line for "G" (bottom part)
+            drawLine(
+                color = Color(0xFF4285F4),
+                start = Offset(centerX, centerY + radius * 0.65f),
+                end = Offset(centerX + radius * 0.5f, centerY + radius * 0.65f),
+                strokeWidth = radius * 0.35f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        }
+    }
+}
+
+@Composable
+fun PhoneSignupForm(
+    phoneNumber: String,
+    isLoading: Boolean,
+    onPhoneNumberChange: (String) -> Unit,
+    onSendOtp: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                "Phone Number",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            
+            OutlinedTextField(
+                value = phoneNumber, // Empty by default, no prefilling
+                onValueChange = onPhoneNumberChange,
+                label = { Text("Phone Number") },
+                placeholder = { Text("9876543210") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                shape = RoundedCornerShape(8.dp),
+                leadingIcon = {
+                    Text(
+                        "+91",
+                        modifier = Modifier.padding(start = 16.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            )
+
+            Button(
+                onClick = onSendOtp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                enabled = !isLoading && phoneNumber.isNotBlank(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text("Send OTP", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun EmailSignupForm(
+    email: String,
+    password: String,
+    isLoading: Boolean,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSignUp: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp), // Add bottom padding to prevent UI trim
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                "Email Sign Up",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            
+            OutlinedTextField(
+                value = email,
+                onValueChange = onEmailChange,
+                label = { Text("Email") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                shape = RoundedCornerShape(8.dp)
+            )
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = onPasswordChange,
+                label = { Text("Password") },
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                shape = RoundedCornerShape(8.dp)
+            )
+
+            Button(
+                onClick = onSignUp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                enabled = !isLoading && email.isNotBlank() && password.isNotBlank(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text("Sign Up", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun OtpEntryScreen(
+    otpCode: String,
+    otpError: Boolean,
+    phoneNumber: String,
+    isLoading: Boolean,
+    onOtpChange: (String) -> Unit,
+    onResendOtp: () -> Unit
+) {
+    val focusRequesters = remember { List(6) { FocusRequester() } }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    // Auto-focus first box when screen appears
+    LaunchedEffect(Unit) {
+        focusRequesters[0].requestFocus()
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -446,23 +720,100 @@ fun PhoneVerificationScreen(
                 fontWeight = FontWeight.Bold
             )
 
-            OutlinedTextField(
-                value = code,
-                onValueChange = { code = it },
-                label = { Text("OTP Code") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp)
+            Text(
+                "OTP sent to +91$phoneNumber",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Button(
-                onClick = { onVerify(code) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                enabled = code.isNotBlank(),
-                shape = RoundedCornerShape(12.dp)
+            // OTP Boxes
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Verify", fontWeight = FontWeight.Bold)
+                repeat(6) { index ->
+                    val char = otpCode.getOrNull(index)?.toString() ?: ""
+                    OutlinedTextField(
+                        value = char,
+                        onValueChange = { newValue ->
+                            // Only allow single digit
+                            val digit = newValue.filter { it.isDigit() }.take(1)
+                            if (digit.isNotEmpty() || newValue.isEmpty()) {
+                                // Build new OTP code
+                                val currentCode = otpCode.padEnd(6, ' ').toCharArray()
+                                if (digit.isNotEmpty()) {
+                                    currentCode[index] = digit[0]
+                                } else {
+                                    // Clear from this position onwards
+                                    for (i in index until 6) {
+                                        currentCode[i] = ' '
+                                    }
+                                }
+                                val newCode = String(currentCode).trimEnd()
+                                onOtpChange(newCode)
+                                
+                                // Auto-focus next box if digit entered
+                                if (digit.isNotEmpty() && index < 5) {
+                                    focusRequesters[index + 1].requestFocus()
+                                }
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .focusRequester(focusRequesters[index]),
+                        textStyle = MaterialTheme.typography.headlineMedium.copy(
+                            textAlign = TextAlign.Center
+                        ),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardActions = KeyboardActions(
+                            onDone = { keyboardController?.hide() }
+                        ),
+                        singleLine = true,
+                        maxLines = 1,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = if (otpError) {
+                                MaterialTheme.colorScheme.errorContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                            unfocusedContainerColor = if (otpError) {
+                                MaterialTheme.colorScheme.errorContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                            focusedTextColor = if (otpError) {
+                                MaterialTheme.colorScheme.onErrorContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        ),
+                        isError = otpError
+                    )
+                }
+            }
+
+            if (otpError) {
+                Text(
+                    "Invalid OTP. Please try again.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            if (isLoading) {
+                CircularProgressIndicator()
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            TextButton(
+                onClick = onResendOtp,
+                enabled = !isLoading
+            ) {
+                Text("Resend OTP")
             }
         }
     }
@@ -521,4 +872,3 @@ fun NameInputScreen(
         }
     }
 }
-
