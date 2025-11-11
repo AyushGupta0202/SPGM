@@ -123,18 +123,30 @@ tasks.register("generateReleaseApk") {
         val apkFile = file("$buildDir/outputs/apk/release/app-release.apk")
         
         if (apkFile.exists()) {
+            // Get version name from android configuration
+            val versionName = android.defaultConfig.versionName ?: "unknown"
             val apkSizeMB = String.format("%.2f", apkFile.length() / 1024.0 / 1024.0)
+            
+            // Create new APK name: spgm-${versionName}.apk
+            val newApkName = "spgm-${versionName}.apk"
+            
+            // Rename the APK in the build directory
+            val renamedApkFile = file("$buildDir/outputs/apk/release/$newApkName")
+            apkFile.copyTo(renamedApkFile, overwrite = true)
+            
             println("\n" + "=".repeat(60))
             println("✅ Release APK generated successfully!")
             println("=".repeat(60))
-            println("📦 APK Location: ${apkFile.absolutePath}")
+            println("📦 Original APK: ${apkFile.absolutePath}")
+            println("📦 Renamed APK: ${renamedApkFile.absolutePath}")
             println("📊 APK Size: $apkSizeMB MB")
             println("🔐 Signing: Release (using keystore configuration)")
+            println("📌 Version: $versionName")
             
-            // Copy to project root for easy access
-            val rootApkFile = rootProject.file("app-release.apk")
+            // Copy to project root with new name
+            val rootApkFile = rootProject.file(newApkName)
             try {
-                apkFile.copyTo(rootApkFile, overwrite = true)
+                renamedApkFile.copyTo(rootApkFile, overwrite = true)
                 println("📋 Also copied to: ${rootApkFile.absolutePath}")
             } catch (e: Exception) {
                 println("⚠️  Could not copy to project root: ${e.message}")
