@@ -38,7 +38,7 @@ private fun UpdateConfirmationDialog(
             ) 
         },
         text = { 
-            Text("Update Bhagavad Geeta $language count to $count?") 
+            Text("Update Bhagavad Gita $language count to $count?") 
         },
         confirmButton = {
             Button(
@@ -75,7 +75,7 @@ private fun ClearConfirmationDialog(
             ) 
         },
         text = { 
-            Text("Clear Bhagavad Geeta $language count to 0? This will remove the count from both local and remote storage.") 
+            Text("Clear Bhagavad Gita $language count to 0? This will remove the count from both local and remote storage. If total becomes 0, the entry will be deleted.") 
         },
         confirmButton = {
             Button(
@@ -126,7 +126,7 @@ private fun UpdateCard(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "📖 Bhagavad Geeta $language",
+                text = "📖 Bhagavad Gita $language",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -200,8 +200,9 @@ private fun UpdateCard(
 
 @Composable
 fun EditScreen(
+    dateKey: Long,
     onNavigateBack: () -> Unit,
-    viewModel: EditViewModel = koinViewModel()
+    viewModel: EditViewModel = koinViewModel(parameters = { org.koin.core.parameter.parametersOf(dateKey) })
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

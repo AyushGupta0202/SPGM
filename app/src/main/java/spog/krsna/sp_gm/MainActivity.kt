@@ -11,7 +11,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import org.koin.androidx.compose.koinViewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import spog.krsna.sp_gm.presentation.edit.EditScreen
+import spog.krsna.sp_gm.presentation.history.HistoryScreen
 import spog.krsna.sp_gm.presentation.home.HomeScreen
 import spog.krsna.sp_gm.presentation.login.LoginScreen
 import spog.krsna.sp_gm.MainViewModel
@@ -69,8 +72,8 @@ fun AppNavigation() {
 
         composable(Screen.Home.route) {
             HomeScreen(
-                onNavigateToEdit = {
-                    navController.navigate(Screen.Edit.route)
+                onNavigateToHistory = {
+                    navController.navigate(Screen.History.route)
                 },
                 onNavigateToSignup = {
                     navController.navigate(Screen.Signup.route)
@@ -78,8 +81,24 @@ fun AppNavigation() {
             )
         }
 
-        composable(Screen.Edit.route) {
+        composable(Screen.History.route) {
+            HistoryScreen(
+                onNavigateToEdit = { dateKey ->
+                    navController.navigate(Screen.Edit.createRoute(dateKey))
+                },
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = Screen.Edit.ROUTE,
+            arguments = listOf(navArgument("dateKey") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val dateKey = backStackEntry.arguments?.getLong("dateKey") ?: 0L
             EditScreen(
+                dateKey = dateKey,
                 onNavigateBack = {
                     navController.popBackStack()
                 }

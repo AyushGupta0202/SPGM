@@ -106,7 +106,7 @@ fun LoginScreen(
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         Image(
-                            painter = painterResource(id = R.drawable.bhagavad_geeta_cover),
+                            painter = painterResource(id = R.drawable.bhagavad_gita_cover),
                             contentDescription = "Bhagavad Gita As It Is",
                             modifier = Modifier
                                 .fillMaxSize()

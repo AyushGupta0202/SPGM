@@ -1,11 +1,11 @@
 package spog.krsna.sp_gm.presentation.home
 
-import spog.krsna.sp_gm.data.model.GeetaCount
+import spog.krsna.sp_gm.data.model.GitaCount
 
 data class HomeState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val geetaCount: GeetaCount = GeetaCount(),
-    val navigateToEdit: Boolean = false
+    val gitaCount: GitaCount = GitaCount(),
+    val navigateToHistory: Boolean = false
 )
 

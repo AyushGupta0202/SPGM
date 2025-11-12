@@ -5,32 +5,42 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import spog.krsna.sp_gm.data.repository.GeetaRepository
+import spog.krsna.sp_gm.data.repository.GitaRepository
 
 class EditViewModel(
-    private val geetaRepository: GeetaRepository
+    private val gitaRepository: GitaRepository,
+    private val dateKey: Long
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EditState())
     val state: StateFlow<EditState> = _state.asStateFlow()
 
     init {
-        // Fetch initial counts from repository
+        // Load entry for the specific date
         viewModelScope.launch {
-            geetaRepository
-                .geetaCount
-                .onEach { updatedGeetaCount ->
-                    _state.update {
-                        _state.value.copy(
-                            hindiCount = updatedGeetaCount.hindi.toString(),
-                            englishCount = updatedGeetaCount.english.toString()
-
+            val entry = gitaRepository.getEntryForDate(dateKey)
+            _state.value = _state.value.copy(
+                hindiCount = entry?.hindi?.toString() ?: "0",
+                englishCount = entry?.english?.toString() ?: "0",
+                isHindiValid = (entry?.hindi ?: 0) >= 0 && _state.value.hindiCount.toLongOrNull() != entry?.hindi,
+                isEnglishValid = (entry?.english ?: 0) >= 0 && _state.value.englishCount.toLongOrNull() != entry?.english
+            )
+        }
+        
+        // Observe changes to this entry
+        viewModelScope.launch {
+            gitaRepository.allEntries
+                .onEach { entries ->
+                    val entry = entries.find { it.date == dateKey }
+                    entry?.let {
+                        _state.value = _state.value.copy(
+                            hindiCount = it.hindi.toString(),
+                            englishCount = it.english.toString(),
+                            isHindiValid = it.hindi >= 0 && _state.value.hindiCount.toLongOrNull() != it.hindi,
+                            isEnglishValid = it.english >= 0 && _state.value.englishCount.toLongOrNull() != it.english
                         )
                     }
                 }
@@ -51,7 +61,7 @@ class EditViewModel(
     }
 
     private fun updateHindiCount(count: String) {
-        val isValid = count.toLongOrNull()?.let { it >= 1 && it <= 10000 } ?: false
+        val isValid = count.toLongOrNull()?.let { it >= 0 && it <= 10000 } ?: false
         _state.value = _state.value.copy(
             hindiCount = count,
             isHindiValid = isValid
@@ -59,7 +69,7 @@ class EditViewModel(
     }
 
     private fun updateEnglishCount(count: String) {
-        val isValid = count.toLongOrNull()?.let { it >= 1 && it <= 10000 } ?: false
+        val isValid = count.toLongOrNull()?.let { it >= 0 && it <= 10000 } ?: false
         _state.value = _state.value.copy(
             englishCount = count,
             isEnglishValid = isValid
@@ -68,14 +78,14 @@ class EditViewModel(
 
     private fun confirmHindiUpdate() {
         val count = _state.value.hindiCount.toLongOrNull()
-        if (count != null && count >= 1) {
+        if (count != null && count >= 0) {
             _state.value = _state.value.copy(showHindiConfirmation = true)
         }
     }
 
     private fun confirmEnglishUpdate() {
         val count = _state.value.englishCount.toLongOrNull()
-        if (count != null && count >= 1) {
+        if (count != null && count >= 0) {
             _state.value = _state.value.copy(showEnglishConfirmation = true)
         }
     }
@@ -89,8 +99,8 @@ class EditViewModel(
                 showHindiConfirmation = false
             )
             try {
-                // Only update Hindi count, keep English unchanged
-                geetaRepository.updateHindiCount(count)
+                // Update Hindi count for this specific date
+                gitaRepository.updateHindiCountForDate(dateKey, count)
                 _state.value = _state.value.copy(isLoading = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -110,8 +120,8 @@ class EditViewModel(
                 showEnglishConfirmation = false
             )
             try {
-                // Only update English count, keep Hindi unchanged
-                geetaRepository.updateEnglishCount(count)
+                // Update English count for this specific date
+                gitaRepository.updateEnglishCountForDate(dateKey, count)
                 _state.value = _state.value.copy(isLoading = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -138,12 +148,12 @@ class EditViewModel(
                 showHindiClearConfirmation = false
             )
             try {
-                // Clear Hindi count (set to 0) in both local and remote storage
-                geetaRepository.updateHindiCount(0L)
+                // Clear Hindi count for this date (if total becomes 0, entry will be deleted)
+                gitaRepository.clearHindiCountForDate(dateKey)
                 _state.value = _state.value.copy(
                     isLoading = false,
                     hindiCount = "0",
-                    isHindiValid = false // Disabled because value is 0 (< 1)
+                    isHindiValid = true
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -162,12 +172,12 @@ class EditViewModel(
                 showEnglishClearConfirmation = false
             )
             try {
-                // Clear English count (set to 0) in both local and remote storage
-                geetaRepository.updateEnglishCount(0L)
+                // Clear English count for this date (if total becomes 0, entry will be deleted)
+                gitaRepository.clearEnglishCountForDate(dateKey)
                 _state.value = _state.value.copy(
                     isLoading = false,
                     englishCount = "0",
-                    isEnglishValid = false // Disabled because value is 0 (< 1)
+                    isEnglishValid = true
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -199,4 +209,3 @@ class EditViewModel(
         _state.value = _state.value.copy(navigateBack = false)
     }
 }
-

@@ -1,8 +1,8 @@
-# Srila Prabhupada's Geeta Marathon!
+# Srila Prabhupada's Gita Marathon!
 
 ### To assist Srila Prabhupada fulfill the vision of his Guru Maharaj Srila Bhakti Siddhanta Thakur Maharaj Prabhupada to fulfill the vision of Lord Sri Krsna Chaitanya Mahaprabhu in spreading Lord Sri Krsna's divine message and eventually Krsna Prem which is the ultimate goal of life.
 
-### Bhagavad Geeta Distribution counter.
+### Bhagavad Gita Distribution counter.
 
 ## Requirements
 ### Screens
@@ -26,20 +26,20 @@
 3. Home Screen (""):
     - Top label "All glories to Srila Prabhupada!"
     - Two button CTAs:
-        - Button 1 -> Label: "Bhagavad Geeta Hindi".
-        - Button 2 -> Label: "Bhagavad Geeta English"
-    - Button CTA click: Increase the counter of the respective Bhagavad Geeta (Hindi/English) locally (persistent storage) and remotely on firebase.
+        - Button 1 -> Label: "Bhagavad Gita Hindi".
+        - Button 2 -> Label: "Bhagavad Gita English"
+    - Button CTA click: Increase the counter of the respective Bhagavad Gita (Hindi/English) locally (persistent storage) and remotely on firebase.
     - Local + Remote sync on home screen launch
-    - Bottom Labels: Bhagavad Geeta Hindi: ${bhagavad_geeta_hindi_count}, Bhagavad Geeta English: ${bhagavad_geeta_english_count}, total Bhagavad Geetas: ${total_bhagavad_geeta_count} (addition of former two)
-    - Top right, gear icon CTA that will launch an edit screen to edit the hindi and english bhagavad geeta numbers.
+    - Bottom Labels: Bhagavad Gita Hindi: ${bhagavad_gita_hindi_count}, Bhagavad Gita English: ${bhagavad_gita_english_count}, total Bhagavad Gitas: ${total_bhagavad_gita_count} (addition of former two)
+    - Top right, gear icon CTA that will launch an edit screen to edit the hindi and english bhagavad gita numbers.
 
 4. Edit Screen:
     - Back icon CTA at top left to navigate back.
-    - Two cards. Each card will have a label at top left calling the respective bhagavad geeta name, a numeric text input, a CTA. On CTA click, validate numeric values (natural numbers) only then show a confirmation dialog with the bhagavad geeta name and entered value. Sync the local and remote with the update values.
+    - Two cards. Each card will have a label at top left calling the respective bhagavad gita name, a numeric text input, a CTA. On CTA click, validate numeric values (natural numbers) only then show a confirmation dialog with the bhagavad gita name and entered value. Sync the local and remote with the update values.
 
 ## Architecture & Features
 - Android MVI (Model View Intent) + Clean architecture
-- Elegant UI. Colour scheme based on ![Bhagavad Gita As It is](bhagavad_geeta_as_it_is_cover.jpg)
+- Elegant UI. Colour scheme based on ![Bhagavad Gita As It is](bhagavad_gita_as_it_is_cover.jpg)
 - Firebase for login/signup + remote data sync for the current user.
-- Use ![Bhagavad Gita As It is](bhagavad_geeta_as_it_is_cover.jpg) for the app icon too.
+- Use ![Bhagavad Gita As It is](bhagavad_gita_as_it_is_cover.jpg) for the app icon too.
         

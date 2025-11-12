@@ -8,19 +8,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import spog.krsna.sp_gm.data.repository.GeetaRepository
+import spog.krsna.sp_gm.data.repository.GitaRepository
 
 class HomeViewModel(
-    private val geetaRepository: GeetaRepository
+    private val gitaRepository: GitaRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
     init {
-        geetaRepository.geetaCount
+        gitaRepository.totalCounts
             .onEach { count ->
-                _state.value = _state.value.copy(geetaCount = count)
+                _state.value = _state.value.copy(gitaCount = count)
             }
             .launchIn(viewModelScope)
 
@@ -32,14 +32,14 @@ class HomeViewModel(
             is HomeIntent.IncrementHindi -> incrementHindi()
             is HomeIntent.IncrementEnglish -> incrementEnglish()
             is HomeIntent.Sync -> sync()
-            is HomeIntent.NavigateToEdit -> navigateToEdit()
+            is HomeIntent.NavigateToHistory -> navigateToHistory()
         }
     }
 
     private fun incrementHindi() {
         viewModelScope.launch {
             try {
-                geetaRepository.incrementHindiCount()
+                gitaRepository.incrementHindiCount()
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = e.message)
             }
@@ -49,7 +49,7 @@ class HomeViewModel(
     private fun incrementEnglish() {
         viewModelScope.launch {
             try {
-                geetaRepository.incrementEnglishCount()
+                gitaRepository.incrementEnglishCount()
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = e.message)
             }
@@ -60,7 +60,7 @@ class HomeViewModel(
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
             try {
-                geetaRepository.sync()
+                gitaRepository.sync()
                 _state.value = _state.value.copy(isLoading = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -71,8 +71,8 @@ class HomeViewModel(
         }
     }
 
-    private fun navigateToEdit() {
-        _state.value = _state.value.copy(navigateToEdit = true)
+    private fun navigateToHistory() {
+        _state.value = _state.value.copy(navigateToHistory = true)
     }
 
     fun clearError() {
@@ -80,7 +80,7 @@ class HomeViewModel(
     }
 
     fun clearNavigation() {
-        _state.value = _state.value.copy(navigateToEdit = false)
+        _state.value = _state.value.copy(navigateToHistory = false)
     }
 }
 

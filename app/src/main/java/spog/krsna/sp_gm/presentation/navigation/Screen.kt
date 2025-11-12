@@ -4,5 +4,11 @@ sealed class Screen(val route: String) {
     object Signup : Screen("signup")
     object Login : Screen("login")
     object Home : Screen("home")
-    object Edit : Screen("edit")
+    object History : Screen("history")
+    data class Edit(val dateKey: Long = 0L) : Screen("edit/{dateKey}") {
+        companion object {
+            const val ROUTE = "edit/{dateKey}"
+            fun createRoute(dateKey: Long) = "edit/$dateKey"
+        }
+    }
 }

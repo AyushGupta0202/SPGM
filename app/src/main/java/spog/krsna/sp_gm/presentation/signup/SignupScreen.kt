@@ -159,7 +159,7 @@ fun SignupScreen(
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         Image(
-                            painter = painterResource(id = R.drawable.bhagavad_geeta_cover),
+                            painter = painterResource(id = R.drawable.bhagavad_gita_cover),
                             contentDescription = "Bhagavad Gita As It Is",
                             modifier = Modifier
                                 .fillMaxSize()
@@ -184,30 +184,30 @@ fun SignupScreen(
                 // Main Content
                 when {
                     state.needsName -> {
-                        NameInputScreen(
-                            name = state.name,
-                            isNameValid = state.isNameValid,
-                            onNameChange = { name ->
-                                viewModel.handleIntent(SignupIntent.SaveName(name))
-                            },
-                            onContinue = {
-                                if (state.isNameValid) {
-                                    viewModel.handleIntent(SignupIntent.NavigateToHome)
-                                }
+                    NameInputScreen(
+                        name = state.name,
+                        isNameValid = state.isNameValid,
+                        onNameChange = { name ->
+                            viewModel.handleIntent(SignupIntent.SaveName(name))
+                        },
+                        onContinue = {
+                            if (state.isNameValid) {
+                                viewModel.handleIntent(SignupIntent.NavigateToHome)
                             }
-                        )
+                        }
+                    )
                     }
                     state.showOtpScreen -> {
                         OtpEntryScreen(
                             otpCode = state.otpCode,
                             otpError = state.otpError,
                             phoneNumber = state.phoneNumber,
-                            isLoading = state.isLoading,
+                        isLoading = state.isLoading,
                             onOtpChange = { code ->
                                 viewModel.handleIntent(SignupIntent.UpdateOtpCode(code))
-                            },
+                        },
                             onResendOtp = {
-                                if (activity != null) {
+                            if (activity != null) {
                                     viewModel.resendOtpWithActivity(activity)
                                 }
                             }
@@ -240,29 +240,29 @@ fun SignupScreen(
                                 viewModel.handleIntent(
                                     SignupIntent.SignUpWithEmail(state.email, state.password)
                                 )
-                            },
-                            onErrorDismiss = { viewModel.clearError() }
-                        )
+                        },
+                        onErrorDismiss = { viewModel.clearError() }
+                    )
                     }
                 }
 
                 // Error message
                 state.error?.let { error ->
                     if (!state.showOtpScreen) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer
-                            )
-                        ) {
-                            Text(
-                                text = error,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(16.dp),
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
+                        Text(
+                            text = error,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(16.dp),
+                            textAlign = TextAlign.Center
+                        )
                     }
+                }
                 }
             }
 
@@ -431,8 +431,8 @@ fun SignupOptionsScreen(
             SignupOption.GOOGLE -> {
                 // Google sign-in is handled automatically
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                         .height(200.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -632,59 +632,59 @@ fun EmailSignupForm(
     onPasswordChange: (String) -> Unit,
     onSignUp: () -> Unit
 ) {
-    Card(
+            Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp), // Add bottom padding to prevent UI trim
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                "Email Sign Up",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            
-            OutlinedTextField(
-                value = email,
-                onValueChange = onEmailChange,
-                label = { Text("Email") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                shape = RoundedCornerShape(8.dp)
-            )
-
-            OutlinedTextField(
-                value = password,
-                onValueChange = onPasswordChange,
-                label = { Text("Password") },
-                modifier = Modifier.fillMaxWidth(),
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                shape = RoundedCornerShape(8.dp)
-            )
-
-            Button(
-                onClick = onSignUp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                enabled = !isLoading && email.isNotBlank() && password.isNotBlank(),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
             ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
+                Column(
+            modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        "Email Sign Up",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
-                } else {
-                    Text("Sign Up", fontWeight = FontWeight.Bold)
+                    
+                    OutlinedTextField(
+                        value = email,
+                onValueChange = onEmailChange,
+                        label = { Text("Email") },
+                        modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+
+                    OutlinedTextField(
+                        value = password,
+                onValueChange = onPasswordChange,
+                        label = { Text("Password") },
+                        modifier = Modifier.fillMaxWidth(),
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+
+                    Button(
+                onClick = onSignUp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        enabled = !isLoading && email.isNotBlank() && password.isNotBlank(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        } else {
+                            Text("Sign Up", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -765,7 +765,7 @@ fun OtpEntryScreen(
                                 }
                             }
                         },
-                        modifier = Modifier
+                modifier = Modifier
                             .weight(1f)
                             .aspectRatio(1f)
                             .focusRequester(focusRequesters[index]),

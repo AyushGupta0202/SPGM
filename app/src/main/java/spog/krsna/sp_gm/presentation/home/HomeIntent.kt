@@ -4,6 +4,6 @@ sealed class HomeIntent {
     object IncrementHindi : HomeIntent()
     object IncrementEnglish : HomeIntent()
     object Sync : HomeIntent()
-    object NavigateToEdit : HomeIntent()
+    object NavigateToHistory : HomeIntent()
 }
 

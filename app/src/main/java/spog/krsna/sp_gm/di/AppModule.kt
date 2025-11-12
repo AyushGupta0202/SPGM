@@ -1,17 +1,22 @@
 package spog.krsna.sp_gm.di
 
+import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.androidx.viewmodel.dsl.viewModelOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
-import spog.krsna.sp_gm.data.local.GeetaCountPreferences
-import spog.krsna.sp_gm.data.remote.FirebaseGeetaRepository
+import spog.krsna.sp_gm.data.local.GitaDatabase
+import spog.krsna.sp_gm.data.local.GitaDailyDao
+import spog.krsna.sp_gm.data.remote.FirebaseGitaRepository
 import spog.krsna.sp_gm.data.repository.AuthRepository
-import spog.krsna.sp_gm.data.repository.GeetaRepository
+import spog.krsna.sp_gm.data.repository.GitaRepository
 import spog.krsna.sp_gm.presentation.edit.EditViewModel
+import spog.krsna.sp_gm.presentation.history.HistoryViewModel
 import spog.krsna.sp_gm.presentation.home.HomeViewModel
 import spog.krsna.sp_gm.presentation.login.LoginViewModel
 import spog.krsna.sp_gm.MainViewModel
@@ -28,25 +33,32 @@ val appModule = module {
         FirebaseAuth.getInstance()
     }
     
-    // Singleton: GeetaCountPreferences
-    singleOf(::GeetaCountPreferences)
-
-    // Singleton: FirebaseGeetaRepository
-    singleOf(::FirebaseGeetaRepository)
-    
     // Singleton: AuthRepository
     singleOf(::AuthRepository)
 
-    // CoroutineScope for GeetaRepository
+    // CoroutineScope for repositories
     single<CoroutineScope> {
         CoroutineScope(SupervisorJob())
     }
     
-    // Singleton: GeetaRepository
+    // Room Database
+    single<GitaDatabase> {
+        GitaDatabase.getDatabase(androidContext())
+    }
+    
+    // GitaDailyDao
+    single<GitaDailyDao> {
+        get<GitaDatabase>().gitaDailyDao()
+    }
+    
+    // Singleton: FirebaseGitaRepository
+    singleOf(::FirebaseGitaRepository)
+    
+    // Singleton: GitaRepository
     single {
-        GeetaRepository(
-            localPreferences = get<GeetaCountPreferences>(),
-            remoteRepository = get<FirebaseGeetaRepository>(),
+        GitaRepository(
+            gitaDailyDao = get<GitaDailyDao>(),
+            remoteRepository = get<FirebaseGitaRepository>(),
             coroutineScope = get<CoroutineScope>()
         )
     }
@@ -54,7 +66,11 @@ val appModule = module {
     // ViewModels
     viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
-    viewModelOf(::EditViewModel)
+    viewModelOf(::HistoryViewModel)
+    viewModel { params ->
+        val dateKey: Long = params.get<Long>()
+        EditViewModel(get<GitaRepository>(), dateKey)
+    }
     viewModelOf(::LoginViewModel)
     viewModelOf(::SignupViewModel)
 }

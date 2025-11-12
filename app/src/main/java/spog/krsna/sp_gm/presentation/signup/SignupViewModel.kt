@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import spog.krsna.sp_gm.data.repository.AuthRepository
-import spog.krsna.sp_gm.data.repository.GeetaRepository
+import spog.krsna.sp_gm.data.repository.GitaRepository
 
 class SignupViewModel(
     private val authRepository: AuthRepository,
-    private val geetaRepository: GeetaRepository
+    private val gitaRepository: GitaRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SignupState())
@@ -156,7 +156,7 @@ class SignupViewModel(
                     val result = authRepository.signInWithPhoneCredential(credential)
                     result.onSuccess {
                         // Sync remote data on successful signup
-                        geetaRepository.syncOnLogin()
+                        gitaRepository.syncOnLogin()
                         _state.value = _state.value.copy(
                             isLoading = false,
                             needsName = true,
@@ -213,7 +213,7 @@ class SignupViewModel(
                 val result = authRepository.signInWithPhoneCredential(credential)
                 result.onSuccess {
                     // Sync remote data on successful signup
-                    geetaRepository.syncOnLogin()
+                    gitaRepository.syncOnLogin()
                     _state.value = _state.value.copy(
                         isLoading = false,
                         needsName = true,
@@ -269,7 +269,7 @@ class SignupViewModel(
             val result = authRepository.signUpWithEmail(email, password)
             result.onSuccess {
                 // Sync remote data on successful signup (first time user)
-                geetaRepository.syncOnLogin()
+                gitaRepository.syncOnLogin()
                 _state.value = _state.value.copy(
                     isLoading = false,
                     needsName = true
@@ -334,7 +334,7 @@ class SignupViewModel(
             val result = authRepository.signInWithGoogle(account)
             result.onSuccess {
                 // Sync remote data on successful signup/login
-                geetaRepository.syncOnLogin()
+                gitaRepository.syncOnLogin()
                 _state.value = _state.value.copy(
                     isLoading = false,
                     needsName = false, // Google provides name

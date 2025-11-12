@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,16 +20,16 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun HomeScreen(
-    onNavigateToEdit: () -> Unit,
+    onNavigateToHistory: () -> Unit,
     onNavigateToSignup: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.navigateToEdit) {
-        if (state.navigateToEdit) {
+    LaunchedEffect(state.navigateToHistory) {
+        if (state.navigateToHistory) {
             viewModel.clearNavigation()
-            onNavigateToEdit()
+            onNavigateToHistory()
         }
     }
 
@@ -76,10 +76,10 @@ fun HomeScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                        IconButton(onClick = { viewModel.handleIntent(HomeIntent.NavigateToEdit) }) {
+                        IconButton(onClick = { viewModel.handleIntent(HomeIntent.NavigateToHistory) }) {
                             Icon(
-                                Icons.Default.Settings, 
-                                contentDescription = "Edit",
+                                Icons.Default.List, 
+                                contentDescription = "History",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -127,7 +127,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    "Bhagavad Geeta Hindi",
+                                    "Bhagavad Gita Hindi",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp
@@ -178,7 +178,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    "Bhagavad Geeta English",
+                                    "Bhagavad Gita English",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 18.sp
@@ -220,14 +220,14 @@ fun HomeScreen(
                         )
                         
                         Text(
-                            text = "Bhagavad Geeta Hindi: ${state.geetaCount.hindi}",
+                            text = "Bhagavad Gita Hindi: ${state.gitaCount.hindi}",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center
                         )
                         
                         Text(
-                            text = "Bhagavad Geeta English: ${state.geetaCount.english}",
+                            text = "Bhagavad Gita English: ${state.gitaCount.english}",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center
@@ -240,7 +240,7 @@ fun HomeScreen(
                         )
                         
                         Text(
-                            text = "Total Bhagavad Geetas: ${state.geetaCount.total}",
+                            text = "Total Bhagavad Gitas: ${state.gitaCount.total}",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,

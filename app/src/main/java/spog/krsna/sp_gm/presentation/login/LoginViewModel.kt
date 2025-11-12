@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import spog.krsna.sp_gm.data.repository.AuthRepository
-import spog.krsna.sp_gm.data.repository.GeetaRepository
+import spog.krsna.sp_gm.data.repository.GitaRepository
 
 class LoginViewModel(
     private val authRepository: AuthRepository,
-    private val geetaRepository: GeetaRepository
+    private val gitaRepository: GitaRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginState())
@@ -40,7 +40,7 @@ class LoginViewModel(
             val result = authRepository.signInWithEmail(email, password)
             result.onSuccess {
                 // Sync remote data on successful login
-                geetaRepository.syncOnLogin()
+                gitaRepository.syncOnLogin()
                 _state.value = _state.value.copy(
                     isLoading = false,
                     navigateToHome = true,
@@ -68,7 +68,7 @@ class LoginViewModel(
                     val result = authRepository.signInWithPhoneCredential(credential)
                     result.onSuccess {
                         // Sync remote data on successful login
-                        geetaRepository.syncOnLogin()
+                        gitaRepository.syncOnLogin()
                         _state.value = _state.value.copy(
                             isLoading = false,
                             navigateToHome = true,
@@ -113,7 +113,7 @@ class LoginViewModel(
                 val result = authRepository.signInWithPhoneCredential(credential)
                 result.onSuccess {
                     // Sync remote data on successful login
-                    geetaRepository.syncOnLogin()
+                    gitaRepository.syncOnLogin()
                     _state.value = _state.value.copy(
                         isLoading = false,
                         navigateToHome = true
@@ -154,7 +154,7 @@ class LoginViewModel(
             val result = authRepository.signInWithGoogle(account)
             result.onSuccess {
                 // Sync remote data on successful login
-                geetaRepository.syncOnLogin()
+                gitaRepository.syncOnLogin()
                 _state.value = _state.value.copy(
                     isLoading = false,
                     navigateToHome = true

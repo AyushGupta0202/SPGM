@@ -16,7 +16,7 @@
 - **Algorithm**: RSA 2048-bit
 - **Validity**: 10,000 days (until March 29, 2053)
 - **Certificate Details**:
-  - **Owner**: CN=SPGM, OU=Development, O=Srila Prabhupada Geeta Marathon
+  - **Owner**: CN=SPGM, OU=Development, O=Srila Prabhupada Gita Marathon
   - **SHA-1**: `59:67:0C:6D:DC:2E:7B:78:49:91:89:35:EE:00:25:B4:F4:F3:1E:22`
   - **SHA-256**: `A1:72:D1:DF:B4:03:4C:6B:AB:46:B7:D1:B1:22:94:65:69:C6:52:50:2B:7A:9A:12:4E:5B:27:28:6B:9B:B4:C9`
 
