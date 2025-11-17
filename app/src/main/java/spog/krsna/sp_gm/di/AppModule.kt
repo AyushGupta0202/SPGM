@@ -12,6 +12,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import spog.krsna.sp_gm.data.local.GitaDatabase
 import spog.krsna.sp_gm.data.local.GitaDailyDao
+import spog.krsna.sp_gm.data.local.UserProfilePreferences
 import spog.krsna.sp_gm.data.remote.FirebaseGitaRepository
 import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.GitaRepository
@@ -19,6 +20,7 @@ import spog.krsna.sp_gm.presentation.edit.EditViewModel
 import spog.krsna.sp_gm.presentation.history.HistoryViewModel
 import spog.krsna.sp_gm.presentation.home.HomeViewModel
 import spog.krsna.sp_gm.presentation.login.LoginViewModel
+import spog.krsna.sp_gm.presentation.profile.ProfileViewModel
 import spog.krsna.sp_gm.MainViewModel
 import spog.krsna.sp_gm.presentation.signup.SignupViewModel
 
@@ -33,8 +35,18 @@ val appModule = module {
         FirebaseAuth.getInstance()
     }
     
+    // Singleton: UserProfilePreferences
+    single<UserProfilePreferences> {
+        UserProfilePreferences(androidContext())
+    }
+    
     // Singleton: AuthRepository
-    singleOf(::AuthRepository)
+    single<AuthRepository> {
+        AuthRepository(
+            context = androidContext(),
+            profilePreferences = get<UserProfilePreferences>()
+        )
+    }
 
     // CoroutineScope for repositories
     single<CoroutineScope> {
@@ -59,6 +71,7 @@ val appModule = module {
         GitaRepository(
             gitaDailyDao = get<GitaDailyDao>(),
             remoteRepository = get<FirebaseGitaRepository>(),
+            authRepository = get<AuthRepository>(),
             coroutineScope = get<CoroutineScope>()
         )
     }
@@ -67,6 +80,7 @@ val appModule = module {
     viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::HistoryViewModel)
+    viewModelOf(::ProfileViewModel)
     viewModel { params ->
         val dateKey: Long = params.get<Long>()
         EditViewModel(get<GitaRepository>(), dateKey)

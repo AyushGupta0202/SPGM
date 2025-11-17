@@ -4,6 +4,7 @@ sealed class Screen(val route: String) {
     object Signup : Screen("signup")
     object Login : Screen("login")
     object Home : Screen("home")
+    object Profile : Screen("profile")
     object History : Screen("history")
     data class Edit(val dateKey: Long = 0L) : Screen("edit/{dateKey}") {
         companion object {

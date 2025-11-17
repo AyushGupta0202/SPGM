@@ -16,11 +16,18 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+import spog.krsna.sp_gm.data.local.UserProfilePreferences
+import spog.krsna.sp_gm.data.model.UserProfile
 import java.util.concurrent.TimeUnit
 
-class AuthRepository(private val context: Context) {
+class AuthRepository(
+    private val context: Context,
+    private val profilePreferences: UserProfilePreferences
+) {
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
     private val prefs: SharedPreferences = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
 
     private val googleSignInClient: GoogleSignInClient by lazy {
@@ -119,6 +126,93 @@ class AuthRepository(private val context: Context) {
         auth.signOut()
         googleSignInClient.signOut()
         clearLoginState()
+        profilePreferences.clearProfile()
+    }
+    
+    // ===== Profile Management =====
+    
+    /**
+     * Get current user profile from local storage
+     */
+    fun getCurrentUserProfile(): UserProfile? {
+        return profilePreferences.getProfile()
+    }
+    
+    /**
+     * Save user profile to both local storage and Firestore
+     */
+    suspend fun saveUserProfile(profile: UserProfile): Result<Unit> {
+        return try {
+            // Save locally
+            profilePreferences.saveProfile(profile)
+            
+            // Save to Firestore if user is logged in
+            if (isUserLoggedIn()) {
+                val userId = auth.currentUser?.uid ?: return Result.failure(Exception("User not logged in"))
+                
+                val profileData = hashMapOf(
+                    "name" to profile.name,
+                    "authMethod" to profile.authMethod.name,
+                    "updatedAt" to com.google.firebase.Timestamp.now()
+                )
+                
+                firestore.collection("users")
+                    .document(userId)
+                    .collection("profile")
+                    .document("data")
+                    .set(profileData)
+                    .await()
+            }
+            
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    /**
+     * Fetch user profile from Firestore and save locally
+     */
+    suspend fun fetchUserProfileFromRemote(): Result<UserProfile> {
+        return try {
+            val userId = auth.currentUser?.uid ?: return Result.failure(Exception("User not logged in"))
+            
+            val document = firestore.collection("users")
+                .document(userId)
+                .collection("profile")
+                .document("data")
+                .get()
+                .await()
+            
+            if (document.exists()) {
+                val name = document.getString("name") ?: ""
+                val authMethodString = document.getString("authMethod") ?: "UNKNOWN"
+                
+                val authMethod = try {
+                    UserProfile.AuthMethod.valueOf(authMethodString)
+                } catch (e: Exception) {
+                    UserProfile.AuthMethod.UNKNOWN
+                }
+                
+                val profile = UserProfile(name, authMethod)
+                profilePreferences.saveProfile(profile)
+                
+                Result.success(profile)
+            } else {
+                Result.failure(Exception("Profile not found"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    /**
+     * Update user profile name
+     */
+    suspend fun updateUserName(newName: String): Result<Unit> {
+        val currentProfile = getCurrentUserProfile() ?: return Result.failure(Exception("No profile found"))
+        val updatedProfile = currentProfile.copy(name = newName)
+        return saveUserProfile(updatedProfile)
     }
 }
 

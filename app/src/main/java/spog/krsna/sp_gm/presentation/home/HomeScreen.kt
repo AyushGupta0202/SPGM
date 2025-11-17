@@ -21,6 +21,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun HomeScreen(
     onNavigateToHistory: () -> Unit,
+    onNavigateToProfile: () -> Unit,
     onNavigateToSignup: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
@@ -30,6 +31,13 @@ fun HomeScreen(
         if (state.navigateToHistory) {
             viewModel.clearNavigation()
             onNavigateToHistory()
+        }
+    }
+    
+    LaunchedEffect(state.navigateToProfile) {
+        if (state.navigateToProfile) {
+            viewModel.clearNavigation()
+            onNavigateToProfile()
         }
     }
 
@@ -52,39 +60,64 @@ fun HomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                // Custom header with title and action buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "All glories to Srila Prabhupada!",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    
+                    // Custom header with title and action buttons
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { onNavigateToSignup() }) {
-                            Icon(
-                                Icons.Default.Person, 
-                                contentDescription = "Profile",
-                                tint = MaterialTheme.colorScheme.primary
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                "All glories to Srila Prabhupada!",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
                             )
+                            
+                            // Display user name if logged in
+                            val userProfile = state.userProfile
+                            if (state.isUserLoggedIn && userProfile != null) {
+                                Text(
+                                    userProfile.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                                )
+                            }
                         }
-                        IconButton(onClick = { viewModel.handleIntent(HomeIntent.NavigateToHistory) }) {
-                            Icon(
-                                Icons.Default.List, 
-                                contentDescription = "History",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
+                        
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            // Show Profile icon if logged in, Sign Up icon if logged out
+                            if (state.isUserLoggedIn) {
+                                IconButton(onClick = { viewModel.handleIntent(HomeIntent.NavigateToProfile) }) {
+                                    Icon(
+                                        Icons.Default.Person, 
+                                        contentDescription = "Profile",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            } else {
+                                IconButton(onClick = { onNavigateToSignup() }) {
+                                    Icon(
+                                        Icons.Default.Person, 
+                                        contentDescription = "Sign Up",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                            
+                            IconButton(onClick = { viewModel.handleIntent(HomeIntent.NavigateToHistory) }) {
+                                Icon(
+                                    Icons.Default.List, 
+                                    contentDescription = "History",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
-                }
 
                 // Hindi Button Card
                 Card(

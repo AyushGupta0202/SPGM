@@ -17,6 +17,7 @@ import spog.krsna.sp_gm.presentation.edit.EditScreen
 import spog.krsna.sp_gm.presentation.history.HistoryScreen
 import spog.krsna.sp_gm.presentation.home.HomeScreen
 import spog.krsna.sp_gm.presentation.login.LoginScreen
+import spog.krsna.sp_gm.presentation.profile.ProfileScreen
 import spog.krsna.sp_gm.MainViewModel
 import spog.krsna.sp_gm.presentation.navigation.Screen
 import spog.krsna.sp_gm.presentation.signup.SignupScreen
@@ -75,8 +76,26 @@ fun AppNavigation() {
                 onNavigateToHistory = {
                     navController.navigate(Screen.History.route)
                 },
+                onNavigateToProfile = {
+                    navController.navigate(Screen.Profile.route)
+                },
                 onNavigateToSignup = {
                     navController.navigate(Screen.Signup.route)
+                }
+            )
+        }
+
+        composable(Screen.Profile.route) {
+            ProfileScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onNavigateToSignup = {
+                    navController.navigate(Screen.Signup.route) {
+                        popUpTo(Screen.Home.route) {
+                            inclusive = false
+                        }
+                    }
                 }
             )
         }

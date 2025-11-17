@@ -1,13 +1,15 @@
 package spog.krsna.sp_gm.presentation.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,25 +47,30 @@ fun HistoryScreen(
                 .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Header
+            // Header with back icon
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+                
                 Text(
                     "Distribution History",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
                 )
-                
-                TextButton(onClick = onNavigateBack) {
-                    Text("Back")
-                }
             }
             
             // Horizontal Scrollable Table
@@ -73,29 +80,42 @@ fun HistoryScreen(
                     .weight(1f)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 shape = RoundedCornerShape(16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
             ) {
-                if (state.entries.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "No entries yet",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .border(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                ) {
+                    if (state.entries.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "No entries yet",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        HorizontalScrollableTable(
+                            entries = state.entries,
+                            onEditClick = { dateKey ->
+                                viewModel.handleIntent(HistoryIntent.NavigateToEdit(dateKey))
+                            },
+                            onDeleteClick = { dateKey ->
+                                viewModel.handleIntent(HistoryIntent.DeleteEntry(dateKey))
+                            }
                         )
                     }
-                } else {
-                    HorizontalScrollableTable(
-                        entries = state.entries,
-                        onEditClick = { dateKey ->
-                            viewModel.handleIntent(HistoryIntent.NavigateToEdit(dateKey))
-                        },
-                        onDeleteClick = { dateKey ->
-                            viewModel.handleIntent(HistoryIntent.DeleteEntry(dateKey))
-                        }
-                    )
                 }
             }
             
@@ -234,7 +254,7 @@ fun TableRow(
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
-                    Icons.Default.Settings,
+                    Icons.Default.Edit,
                     contentDescription = "Edit",
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -254,7 +274,8 @@ fun TableRow(
     
     HorizontalDivider(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+        color = MaterialTheme.colorScheme.primary,
+        thickness = 2.dp
     )
 }
 

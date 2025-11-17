@@ -1,5 +1,6 @@
 package spog.krsna.sp_gm.data.repository
 
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -11,8 +12,16 @@ import spog.krsna.sp_gm.data.remote.FirebaseGitaRepository
 class GitaRepository(
     private val gitaDailyDao: GitaDailyDao,
     private val remoteRepository: FirebaseGitaRepository,
+    private val authRepository: AuthRepository,
     private val coroutineScope: CoroutineScope
 ) {
+    
+    /**
+     * Check if user is logged in before ANY Firebase operation
+     */
+    private fun isUserLoggedIn(): Boolean {
+        return authRepository.isUserLoggedIn()
+    }
     // Flow of all daily entries
     val allEntries: Flow<List<GitaDailyEntry>> = gitaDailyDao.getAllEntriesFlow()
     
@@ -39,8 +48,15 @@ class GitaRepository(
                 hindiLocalTimestamp = currentTime
             )
             gitaDailyDao.updateEntry(updatedEntry)
-            // Sync to remote
-            remoteRepository.updateDailyEntry(updatedEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.updateDailyEntry(updatedEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync hindi increment", e)
+                }
+            }
         } else {
             val newEntry = GitaDailyEntry(
                 date = todayKey,
@@ -52,8 +68,15 @@ class GitaRepository(
                 englishRemoteTimestamp = 0
             )
             gitaDailyDao.insertEntry(newEntry)
-            // Sync to remote
-            remoteRepository.setDailyEntry(newEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.setDailyEntry(newEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync new hindi entry", e)
+                }
+            }
         }
     }
     
@@ -71,8 +94,15 @@ class GitaRepository(
                 englishLocalTimestamp = currentTime
             )
             gitaDailyDao.updateEntry(updatedEntry)
-            // Sync to remote
-            remoteRepository.updateDailyEntry(updatedEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.updateDailyEntry(updatedEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync english increment", e)
+                }
+            }
         } else {
             val newEntry = GitaDailyEntry(
                 date = todayKey,
@@ -84,8 +114,15 @@ class GitaRepository(
                 englishRemoteTimestamp = 0
             )
             gitaDailyDao.insertEntry(newEntry)
-            // Sync to remote
-            remoteRepository.setDailyEntry(newEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.setDailyEntry(newEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync new english entry", e)
+                }
+            }
         }
     }
     
@@ -102,8 +139,15 @@ class GitaRepository(
                 hindiLocalTimestamp = currentTime
             )
             gitaDailyDao.updateEntry(updatedEntry)
-            // Sync to remote
-            remoteRepository.updateDailyEntry(updatedEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.updateDailyEntry(updatedEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync hindi update", e)
+                }
+            }
         } else {
             val newEntry = GitaDailyEntry(
                 date = dateKey,
@@ -115,8 +159,15 @@ class GitaRepository(
                 englishRemoteTimestamp = 0
             )
             gitaDailyDao.insertEntry(newEntry)
-            // Sync to remote
-            remoteRepository.setDailyEntry(newEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.setDailyEntry(newEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync new hindi entry", e)
+                }
+            }
         }
     }
     
@@ -133,8 +184,15 @@ class GitaRepository(
                 englishLocalTimestamp = currentTime
             )
             gitaDailyDao.updateEntry(updatedEntry)
-            // Sync to remote
-            remoteRepository.updateDailyEntry(updatedEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.updateDailyEntry(updatedEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync english update", e)
+                }
+            }
         } else {
             val newEntry = GitaDailyEntry(
                 date = dateKey,
@@ -146,8 +204,15 @@ class GitaRepository(
                 englishRemoteTimestamp = 0
             )
             gitaDailyDao.insertEntry(newEntry)
-            // Sync to remote
-            remoteRepository.setDailyEntry(newEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.setDailyEntry(newEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync new english entry", e)
+                }
+            }
         }
     }
     
@@ -166,12 +231,26 @@ class GitaRepository(
             // If total is 0 after clearing, delete the entry
             if (updatedEntry.total == 0L) {
                 gitaDailyDao.deleteEntry(updatedEntry)
-                // Delete from remote
-                remoteRepository.deleteDailyEntry(dateKey)
+                
+                // ONLY delete from remote if user is logged in
+                if (isUserLoggedIn()) {
+                    try {
+                        remoteRepository.deleteDailyEntry(dateKey)
+                    } catch (e: Exception) {
+                        Log.e("GitaRepository", "Failed to delete from remote", e)
+                    }
+                }
             } else {
                 gitaDailyDao.updateEntry(updatedEntry)
-                // Sync to remote
-                remoteRepository.updateDailyEntry(updatedEntry)
+                
+                // ONLY sync to remote if user is logged in
+                if (isUserLoggedIn()) {
+                    try {
+                        remoteRepository.updateDailyEntry(updatedEntry)
+                    } catch (e: Exception) {
+                        Log.e("GitaRepository", "Failed to sync hindi clear", e)
+                    }
+                }
             }
         }
     }
@@ -191,12 +270,26 @@ class GitaRepository(
             // If total is 0 after clearing, delete the entry
             if (updatedEntry.total == 0L) {
                 gitaDailyDao.deleteEntry(updatedEntry)
-                // Delete from remote
-                remoteRepository.deleteDailyEntry(dateKey)
+                
+                // ONLY delete from remote if user is logged in
+                if (isUserLoggedIn()) {
+                    try {
+                        remoteRepository.deleteDailyEntry(dateKey)
+                    } catch (e: Exception) {
+                        Log.e("GitaRepository", "Failed to delete from remote", e)
+                    }
+                }
             } else {
                 gitaDailyDao.updateEntry(updatedEntry)
-                // Sync to remote
-                remoteRepository.updateDailyEntry(updatedEntry)
+                
+                // ONLY sync to remote if user is logged in
+                if (isUserLoggedIn()) {
+                    try {
+                        remoteRepository.updateDailyEntry(updatedEntry)
+                    } catch (e: Exception) {
+                        Log.e("GitaRepository", "Failed to sync english clear", e)
+                    }
+                }
             }
         }
     }
@@ -206,8 +299,15 @@ class GitaRepository(
      */
     suspend fun deleteEntry(dateKey: Long) {
         gitaDailyDao.deleteEntryByDate(dateKey)
-        // Delete from remote
-        remoteRepository.deleteDailyEntry(dateKey)
+        
+        // ONLY delete from remote if user is logged in
+        if (isUserLoggedIn()) {
+            try {
+                remoteRepository.deleteDailyEntry(dateKey)
+            } catch (e: Exception) {
+                Log.e("GitaRepository", "Failed to delete from remote", e)
+            }
+        }
     }
     
     /**
@@ -306,32 +406,180 @@ class GitaRepository(
     }
     
     /**
-     * Sync on login: Pull all remote entries
+     * Sync on login: Push ALL local data to Firebase first, then merge with remote
+     * This is called ONLY when user logs in or signs up
      */
     suspend fun syncOnLogin() {
+        if (!isUserLoggedIn()) {
+            Log.w("GitaRepository", "syncOnLogin called but user is not logged in")
+            return
+        }
+        
         try {
-            val remoteEntries = remoteRepository.getAllDailyEntries()
-            // Clear local and replace with remote
+            // 1. Get all local entries (created while logged out)
             val localEntries = gitaDailyDao.getAllEntries()
-            for (entry in localEntries) {
-                gitaDailyDao.deleteEntry(entry)
+            
+            // 2. Push ALL local entries to Firebase
+            if (localEntries.isNotEmpty()) {
+                Log.d("GitaRepository", "Pushing ${localEntries.size} local entries to Firebase")
+                localEntries.forEach { entry ->
+                    try {
+                        remoteRepository.setDailyEntry(entry)
+                    } catch (e: Exception) {
+                        Log.e("GitaRepository", "Failed to push entry: ${entry.date}", e)
+                    }
+                }
             }
-            for (entry in remoteEntries) {
-                gitaDailyDao.insertEntry(entry)
+            
+            // 3. Get remote entries (might have data from previous sessions)
+            val remoteEntries = remoteRepository.getAllDailyEntries()
+            
+            // 4. If remote has data, merge with local
+            if (remoteEntries.isNotEmpty()) {
+                Log.d("GitaRepository", "Merging with ${remoteEntries.size} remote entries")
+                mergeLocalAndRemote(localEntries, remoteEntries)
             }
+            
+            // 5. Final sync to ensure consistency
+            syncOnAppLaunch()
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("GitaRepository", "syncOnLogin failed", e)
         }
     }
     
     /**
+     * Sync on app launch: Only for logged in users
+     * This is called on every app launch
+     */
+    suspend fun syncOnAppLaunch() {
+        // ONLY proceed if user is logged in
+        if (!isUserLoggedIn()) {
+            Log.d("GitaRepository", "Skipping sync - user is logged out")
+            return
+        }
+        
+        try {
+            Log.d("GitaRepository", "Starting app launch sync")
+            // Get both local and remote
+            val localEntries = gitaDailyDao.getAllEntries()
+            val remoteEntries = remoteRepository.getAllDailyEntries()
+            
+            // Merge and update both sides
+            mergeLocalAndRemote(localEntries, remoteEntries)
+            Log.d("GitaRepository", "App launch sync completed")
+        } catch (e: Exception) {
+            Log.e("GitaRepository", "syncOnAppLaunch failed", e)
+        }
+    }
+    
+    /**
+     * Merge local and remote entries using timestamp-based per-field comparison
+     */
+    private suspend fun mergeLocalAndRemote(
+        localEntries: List<GitaDailyEntry>,
+        remoteEntries: List<GitaDailyEntry>
+    ) {
+        // Create maps for easier lookup
+        val localMap = localEntries.associateBy { it.date }
+        val remoteMap = remoteEntries.associateBy { it.date }
+        
+        // Get all unique dates
+        val allDates = (localMap.keys + remoteMap.keys).toSet()
+        
+        Log.d("GitaRepository", "Merging ${allDates.size} unique dates")
+        
+        for (date in allDates) {
+            val local = localMap[date]
+            val remote = remoteMap[date]
+            
+            when {
+                // Case 1: Only local exists → Push to remote
+                local != null && remote == null -> {
+                    try {
+                        remoteRepository.setDailyEntry(local)
+                        Log.d("GitaRepository", "Pushed local entry for date: $date")
+                    } catch (e: Exception) {
+                        Log.e("GitaRepository", "Failed to push entry for date: $date", e)
+                    }
+                }
+                
+                // Case 2: Only remote exists → Pull to local
+                local == null && remote != null -> {
+                    try {
+                        gitaDailyDao.insertEntry(remote)
+                        Log.d("GitaRepository", "Pulled remote entry for date: $date")
+                    } catch (e: Exception) {
+                        Log.e("GitaRepository", "Failed to pull entry for date: $date", e)
+                    }
+                }
+                
+                // Case 3: Both exist → Merge per field
+                local != null && remote != null -> {
+                    val merged = mergeEntries(local, remote)
+                    
+                    // Update both if changed
+                    if (merged != local) {
+                        try {
+                            gitaDailyDao.updateEntry(merged)
+                            Log.d("GitaRepository", "Updated local entry for date: $date")
+                        } catch (e: Exception) {
+                            Log.e("GitaRepository", "Failed to update local for date: $date", e)
+                        }
+                    }
+                    if (merged != remote) {
+                        try {
+                            remoteRepository.updateDailyEntry(merged)
+                            Log.d("GitaRepository", "Updated remote entry for date: $date")
+                        } catch (e: Exception) {
+                            Log.e("GitaRepository", "Failed to update remote for date: $date", e)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    /**
+     * Merge two entries based on timestamps per field
+     */
+    private fun mergeEntries(local: GitaDailyEntry, remote: GitaDailyEntry): GitaDailyEntry {
+        // For Hindi field
+        val hindi = when {
+            remote.hindiRemoteTimestamp > local.hindiLocalTimestamp -> remote.hindi
+            local.hindiLocalTimestamp > remote.hindiRemoteTimestamp -> local.hindi
+            else -> maxOf(local.hindi, remote.hindi) // If equal, take max (safety)
+        }
+        
+        // For English field
+        val english = when {
+            remote.englishRemoteTimestamp > local.englishLocalTimestamp -> remote.english
+            local.englishLocalTimestamp > remote.englishRemoteTimestamp -> local.english
+            else -> maxOf(local.english, remote.english) // If equal, take max (safety)
+        }
+        
+        // Update timestamps to max of both
+        val hindiTs = maxOf(local.hindiLocalTimestamp, remote.hindiRemoteTimestamp)
+        val englishTs = maxOf(local.englishLocalTimestamp, remote.englishRemoteTimestamp)
+        
+        return local.copy(
+            hindi = hindi,
+            english = english,
+            hindiLocalTimestamp = hindiTs,
+            englishLocalTimestamp = englishTs,
+            hindiRemoteTimestamp = hindiTs,
+            englishRemoteTimestamp = englishTs
+        )
+    }
+    
+    /**
      * Clear all local data on logout
+     * IMPORTANT: According to new requirements, we DON'T clear local data
+     * User can continue using the app in guest mode with their data
      */
     suspend fun clearOnLogout() {
-        val allEntries = gitaDailyDao.getAllEntries()
-        for (entry in allEntries) {
-            gitaDailyDao.deleteEntry(entry)
-        }
+        // DO NOT clear local data - user keeps their data
+        // Only the profile is cleared by AuthRepository
+        Log.d("GitaRepository", "clearOnLogout called - keeping local data")
     }
 }
 

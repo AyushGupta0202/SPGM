@@ -8,10 +8,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.GitaRepository
 
 class HomeViewModel(
-    private val gitaRepository: GitaRepository
+    private val gitaRepository: GitaRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -23,16 +25,27 @@ class HomeViewModel(
                 _state.value = _state.value.copy(gitaCount = count)
             }
             .launchIn(viewModelScope)
-
-        sync()
+        
+        loadUserProfile()
+        syncOnLaunch()
+    }
+    
+    private fun loadUserProfile() {
+        val profile = authRepository.getCurrentUserProfile()
+        val isLoggedIn = authRepository.isUserLoggedIn()
+        _state.value = _state.value.copy(
+            userProfile = profile,
+            isUserLoggedIn = isLoggedIn
+        )
     }
 
     fun handleIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.IncrementHindi -> incrementHindi()
             is HomeIntent.IncrementEnglish -> incrementEnglish()
-            is HomeIntent.Sync -> sync()
+            is HomeIntent.Sync -> syncOnLaunch()
             is HomeIntent.NavigateToHistory -> navigateToHistory()
+            is HomeIntent.NavigateToProfile -> navigateToProfile()
         }
     }
 
@@ -56,11 +69,11 @@ class HomeViewModel(
         }
     }
 
-    private fun sync() {
+    private fun syncOnLaunch() {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
             try {
-                gitaRepository.sync()
+                gitaRepository.syncOnAppLaunch()
                 _state.value = _state.value.copy(isLoading = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -74,13 +87,20 @@ class HomeViewModel(
     private fun navigateToHistory() {
         _state.value = _state.value.copy(navigateToHistory = true)
     }
+    
+    private fun navigateToProfile() {
+        _state.value = _state.value.copy(navigateToProfile = true)
+    }
 
     fun clearError() {
         _state.value = _state.value.copy(error = null)
     }
 
     fun clearNavigation() {
-        _state.value = _state.value.copy(navigateToHistory = false)
+        _state.value = _state.value.copy(
+            navigateToHistory = false,
+            navigateToProfile = false
+        )
     }
 }
 
