@@ -11,6 +11,11 @@ data class HomeState(
     val userProfile: UserProfile? = null,
     val isUserLoggedIn: Boolean = false,
     val navigateToHistory: Boolean = false,
-    val navigateToProfile: Boolean = false
+    val navigateToProfile: Boolean = false,
+    val showBulkDialog: Boolean = false,
+    val bulkHindiAmount: String = "",
+    val bulkEnglishAmount: String = "",
+    val isBulkValid: Boolean = false,
+    val bulkValidationError: String? = null
 )
 

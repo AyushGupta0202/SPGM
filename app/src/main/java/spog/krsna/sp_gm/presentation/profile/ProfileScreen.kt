@@ -13,8 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import spog.krsna.sp_gm.R
 
 @Composable
 fun ProfileScreen(
@@ -52,13 +54,13 @@ fun ProfileScreen(
                 IconButton(onClick = onNavigateBack) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
 
                 Text(
-                    "Profile",
+                    stringResource(R.string.profile_title),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -97,7 +99,7 @@ fun ProfileScreen(
                                 onValueChange = { 
                                     viewModel.handleIntent(ProfileIntent.UpdateEditedName(it))
                                 },
-                                label = { Text("Name") },
+                                label = { Text(stringResource(R.string.name)) },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(8.dp),
                                 singleLine = true
@@ -116,7 +118,7 @@ fun ProfileScreen(
                                         contentColor = MaterialTheme.colorScheme.primary
                                     )
                                 ) {
-                                    Text("Cancel", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.cancel), fontWeight = FontWeight.Bold)
                                 }
 
                                 Button(
@@ -128,13 +130,13 @@ fun ProfileScreen(
                                         containerColor = MaterialTheme.colorScheme.primary
                                     )
                                 ) {
-                                    Text("Save", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.save), fontWeight = FontWeight.Bold)
                                 }
                             }
                         } else {
                             // Display Mode
                             Text(
-                                text = state.profile?.name ?: "User",
+                                text = state.profile?.name ?: stringResource(R.string.user),
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -148,7 +150,7 @@ fun ProfileScreen(
                             ) {
                                 Icon(
                                     Icons.Default.Edit,
-                                    contentDescription = "Edit Name",
+                                    contentDescription = stringResource(R.string.edit),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -172,7 +174,7 @@ fun ProfileScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        "Logout",
+                        stringResource(R.string.logout),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -211,12 +213,12 @@ fun ProfileScreen(
             },
             title = {
                 Text(
-                    "Logout",
+                    stringResource(R.string.logout_title),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
-                Text("Are you sure you want to logout? You'll continue in local mode. Your data will remain on this device and you can re-login anytime to sync with the cloud.")
+                Text(stringResource(R.string.logout_message))
             },
             confirmButton = {
                 Button(
@@ -227,7 +229,7 @@ fun ProfileScreen(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("Logout", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.logout), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -236,7 +238,7 @@ fun ProfileScreen(
                         viewModel.handleIntent(ProfileIntent.DismissLogoutConfirmation)
                     }
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
             containerColor = MaterialTheme.colorScheme.surface,

@@ -18,8 +18,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.ui.theme.*
 
 @Composable
@@ -33,12 +35,12 @@ private fun UpdateConfirmationDialog(
         onDismissRequest = onDismiss,
         title = { 
             Text(
-                "Confirm Update",
+                stringResource(R.string.confirm_update),
                 fontWeight = FontWeight.Bold
             ) 
         },
         text = { 
-            Text("Update Bhagavad Gita $language count to $count?") 
+            Text(stringResource(R.string.update_bhagavad_gita_count, language, count)) 
         },
         confirmButton = {
             Button(
@@ -47,12 +49,12 @@ private fun UpdateConfirmationDialog(
                     containerColor = MaterialTheme.colorScheme.primary
                 )
             ) {
-                Text("Confirm", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.confirm), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
@@ -70,12 +72,12 @@ private fun ClearConfirmationDialog(
         onDismissRequest = onDismiss,
         title = { 
             Text(
-                "Clear Count",
+                stringResource(R.string.clear_count),
                 fontWeight = FontWeight.Bold
             ) 
         },
         text = { 
-            Text("Clear Bhagavad Gita $language count to 0? This will remove the count from both local and remote storage. If total becomes 0, the entry will be deleted.") 
+            Text(stringResource(R.string.clear_bhagavad_gita_count, language)) 
         },
         confirmButton = {
             Button(
@@ -84,12 +86,12 @@ private fun ClearConfirmationDialog(
                     containerColor = MaterialTheme.colorScheme.primary
                 )
             ) {
-                Text("Confirm", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.confirm), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
@@ -126,7 +128,7 @@ private fun UpdateCard(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "📖 Bhagavad Gita $language",
+                text = stringResource(R.string.bhagavad_gita_prefix, language),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -141,7 +143,7 @@ private fun UpdateCard(
             OutlinedTextField(
                 value = count,
                 onValueChange = onCountChange,
-                label = { Text("Count") },
+                label = { Text(stringResource(R.string.count)) },
                 modifier = Modifier.fillMaxWidth(),
                 isError = count.isNotBlank() && !isValid,
                 shape = RoundedCornerShape(8.dp),
@@ -167,7 +169,7 @@ private fun UpdateCard(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        "Update",
+                        stringResource(R.string.update),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
@@ -188,7 +190,7 @@ private fun UpdateCard(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        "Clear",
+                        stringResource(R.string.clear),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
@@ -232,7 +234,7 @@ fun EditScreen(
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onBackground
                 )
             }
@@ -246,7 +248,7 @@ fun EditScreen(
             ) {
                 // Hindi Card
                 UpdateCard(
-                    language = "Hindi",
+                    language = stringResource(R.string.hindi_language),
                     count = state.hindiCount,
                     isValid = state.isHindiValid,
                     onCountChange = { viewModel.handleIntent(EditIntent.UpdateHindiCount(it)) },
@@ -256,7 +258,7 @@ fun EditScreen(
 
                 // English Card
                 UpdateCard(
-                    language = "English",
+                    language = stringResource(R.string.english_language),
                     count = state.englishCount,
                     isValid = state.isEnglishValid,
                     onCountChange = { viewModel.handleIntent(EditIntent.UpdateEnglishCount(it)) },
@@ -292,7 +294,7 @@ fun EditScreen(
     // Confirmation Dialogs
     if (state.showHindiConfirmation) {
         UpdateConfirmationDialog(
-            language = "Hindi",
+            language = stringResource(R.string.hindi_language),
             count = state.hindiCount,
             onConfirm = { viewModel.updateHindiCountConfirmed() },
             onDismiss = { viewModel.dismissConfirmation() }
@@ -301,7 +303,7 @@ fun EditScreen(
 
     if (state.showEnglishConfirmation) {
         UpdateConfirmationDialog(
-            language = "English",
+            language = stringResource(R.string.english_language),
             count = state.englishCount,
             onConfirm = { viewModel.updateEnglishCountConfirmed() },
             onDismiss = { viewModel.dismissConfirmation() }
@@ -311,7 +313,7 @@ fun EditScreen(
     // Clear Confirmation Dialogs
     if (state.showHindiClearConfirmation) {
         ClearConfirmationDialog(
-            language = "Hindi",
+            language = stringResource(R.string.hindi_language),
             onConfirm = { viewModel.confirmHindiClear() },
             onDismiss = { viewModel.dismissConfirmation() }
         )
@@ -319,7 +321,7 @@ fun EditScreen(
 
     if (state.showEnglishClearConfirmation) {
         ClearConfirmationDialog(
-            language = "English",
+            language = stringResource(R.string.english_language),
             onConfirm = { viewModel.confirmEnglishClear() },
             onDismiss = { viewModel.dismissConfirmation() }
         )

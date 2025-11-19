@@ -14,12 +14,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.model.GitaDailyEntry
 
 @Composable
@@ -59,13 +61,13 @@ fun HistoryScreen(
                 IconButton(onClick = onNavigateBack) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
                 
                 Text(
-                    "Distribution History",
+                    stringResource(R.string.distribution_history),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -100,7 +102,7 @@ fun HistoryScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "No entries yet",
+                                stringResource(R.string.no_entries_yet),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -174,12 +176,18 @@ fun HorizontalScrollableTable(
                 .padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            TableHeaderCell("Date", modifier = Modifier.width(100.dp))
-            TableHeaderCell("Hindi", modifier = Modifier.width(80.dp))
-            TableHeaderCell("English", modifier = Modifier.width(80.dp))
-            TableHeaderCell("Total", modifier = Modifier.width(80.dp))
-            TableHeaderCell("Actions", modifier = Modifier.width(120.dp))
+            TableHeaderCell(stringResource(R.string.date), modifier = Modifier.width(100.dp))
+            TableHeaderCell(stringResource(R.string.hindi), modifier = Modifier.width(80.dp))
+            TableHeaderCell(stringResource(R.string.english), modifier = Modifier.width(80.dp))
+            TableHeaderCell(stringResource(R.string.total), modifier = Modifier.width(80.dp))
+            TableHeaderCell(stringResource(R.string.actions), modifier = Modifier.width(120.dp))
         }
+        
+        HorizontalDivider(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary,
+            thickness = 2.dp
+        )
         
         // Table Rows
         entries.forEach { entry ->
@@ -213,11 +221,13 @@ fun TableRow(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
+    val isToday = entry.date == GitaDailyEntry.getTodayDateKey()
+    
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = if (entry.date == GitaDailyEntry.getTodayDateKey()) {
+                color = if (isToday) {
                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
                 } else {
                     MaterialTheme.colorScheme.surface
@@ -229,19 +239,27 @@ fun TableRow(
     ) {
         TableCell(
             text = GitaDailyEntry.formatDate(entry.date),
-            modifier = Modifier.width(100.dp)
+            modifier = Modifier.width(100.dp),
+            isToday = isToday
         )
         TableCell(
             text = entry.hindi.toString(),
-            modifier = Modifier.width(80.dp)
+            modifier = Modifier.width(80.dp),
+            isToday = isToday,
+            isNumber = true
         )
         TableCell(
             text = entry.english.toString(),
-            modifier = Modifier.width(80.dp)
+            modifier = Modifier.width(80.dp),
+            isToday = isToday,
+            isNumber = true
         )
         TableCell(
             text = entry.total.toString(),
-            modifier = Modifier.width(80.dp)
+            modifier = Modifier.width(80.dp),
+            isToday = isToday,
+            isNumber = true,
+            isTotal = true
         )
         
         // Actions column
@@ -255,7 +273,7 @@ fun TableRow(
             ) {
                 Icon(
                     Icons.Default.Edit,
-                    contentDescription = "Edit",
+                    contentDescription = stringResource(R.string.edit),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -265,7 +283,7 @@ fun TableRow(
             ) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.delete),
                     tint = MaterialTheme.colorScheme.error
                 )
             }
@@ -282,11 +300,29 @@ fun TableRow(
 @Composable
 fun TableCell(
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isToday: Boolean = false,
+    isNumber: Boolean = false,
+    isTotal: Boolean = false
 ) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
+        fontWeight = when {
+            isTotal -> FontWeight.Bold
+            isToday -> FontWeight.SemiBold
+            else -> FontWeight.Normal
+        },
+        fontSize = when {
+            isTotal -> 15.sp
+            else -> 14.sp
+        },
+        color = when {
+            isTotal && isToday -> MaterialTheme.colorScheme.primary
+            isTotal -> MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+            isToday -> MaterialTheme.colorScheme.onSurface
+            else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+        },
         modifier = modifier.padding(8.dp),
         textAlign = TextAlign.Center
     )

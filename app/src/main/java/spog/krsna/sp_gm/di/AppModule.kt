@@ -95,15 +95,55 @@ val appModule = module {
     
     // ViewModels
     viewModelOf(::MainViewModel)
-    viewModelOf(::HomeViewModel)
-    viewModelOf(::HistoryViewModel)
-    viewModelOf(::PledgeViewModel)
-    viewModelOf(::ProfileViewModel)
+    viewModel {
+        HomeViewModel(
+            application = androidContext() as android.app.Application,
+            gitaRepository = get(),
+            authRepository = get(),
+            pledgeRepository = get()
+        )
+    }
+    viewModel {
+        HistoryViewModel(
+            application = androidContext() as android.app.Application,
+            gitaRepository = get()
+        )
+    }
+    viewModel {
+        PledgeViewModel(
+            application = androidContext() as android.app.Application,
+            pledgeRepository = get(),
+            authRepository = get()
+        )
+    }
+    viewModel {
+        ProfileViewModel(
+            application = androidContext() as android.app.Application,
+            authRepository = get()
+        )
+    }
     viewModel { params ->
         val dateKey: Long = params.get<Long>()
-        EditViewModel(get<GitaRepository>(), dateKey)
+        EditViewModel(
+            application = androidContext() as android.app.Application,
+            gitaRepository = get(),
+            dateKey = dateKey
+        )
     }
-    viewModelOf(::LoginViewModel)
-    viewModelOf(::SignupViewModel)
+    viewModel {
+        LoginViewModel(
+            application = androidContext() as android.app.Application,
+            authRepository = get(),
+            gitaRepository = get()
+        )
+    }
+    viewModel {
+        SignupViewModel(
+            application = androidContext() as android.app.Application,
+            authRepository = get(),
+            gitaRepository = get(),
+            pledgeRepository = get()
+        )
+    }
 }
 

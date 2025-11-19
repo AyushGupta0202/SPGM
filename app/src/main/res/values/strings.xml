@@ -1,4 +1,153 @@
 <resources>
     <string name="app_name">SP-GM</string>
     <string name="default_web_client_id">YOUR_WEB_CLIENT_ID</string>
+    
+    <!-- Common -->
+    <string name="all_glories_to_srila_prabhupada">All glories to Srila Prabhupada!</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="save">Save</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="loading">Loading…</string>
+    <string name="processing">Processing…</string>
+    <string name="user">User</string>
+    <string name="book_emoji">📖</string>
+    <string name="books_emoji">📚</string>
+    <string name="warning_emoji">⚠️</string>
+    <string name="target_emoji">🎯</string>
+    <string name="google">Google</string>
+    <string name="phone_placeholder">9876543210</string>
+    <string name="country_code_plus_91">+91</string>
+    <string name="bhagavad_gita_prefix">📖 Bhagavad Gita %1$s</string>
+    <string name="gitas_with_target">%1$d %2$s %3$s</string>
+    
+    <!-- Home Screen -->
+    <string name="profile">Profile</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="history">History</string>
+    <string name="bhagavad_gita_hindi">Bhagavad Gita Hindi</string>
+    <string name="bhagavad_gita_english">Bhagavad Gita English</string>
+    <string name="bulk_distribution">Bulk Distribution</string>
+    <string name="sacred_pledge_status">Sacred Pledge Status</string>
+    <string name="pledged">Pledged:</string>
+    <string name="distributed">Distributed:</string>
+    <string name="remaining">Remaining:</string>
+    <string name="gitas">Gitas</string>
+    <string name="pledge_fulfilled">🎉 Pledge Fulfilled! Hare Krishna! 🎉</string>
+    <string name="distribution_statistics">Distribution Statistics</string>
+    <string name="bhagavad_gita_hindi_count">Bhagavad Gita Hindi: %1$d</string>
+    <string name="bhagavad_gita_english_count">Bhagavad Gita English: %1$d</string>
+    <string name="total_bhagavad_gitas">Total Bhagavad Gitas: %1$d</string>
+    <string name="enter_quantities_distributed">Enter the quantities distributed (at least one field required):</string>
+    <string name="hindi_bhagavad_gitas">📖 Hindi Bhagavad Gitas</string>
+    <string name="hindi_quantity">Hindi Quantity</string>
+    <string name="hindi_quantity_placeholder">e.g., 108</string>
+    <string name="english_bhagavad_gitas">📖 English Bhagavad Gitas</string>
+    <string name="english_quantity">English Quantity</string>
+    <string name="english_quantity_placeholder">e.g., 54</string>
+    <string name="confirm_bulk">✓ Confirm</string>
+    
+    <!-- Login Screen -->
+    <string name="login">Login</string>
+    <string name="login_with_email">📧 Login with Email</string>
+    <string name="login_with_phone">📱 Login with Phone</string>
+    <string name="login_with_google">🔵 Login with Google</string>
+    <string name="email_login">Email Login</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="phone_login">Phone Login</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="phone_number_placeholder">+1234567890</string>
+    <string name="send_otp">Send OTP</string>
+    <string name="enter_otp">Enter OTP</string>
+    <string name="otp_code">OTP Code</string>
+    <string name="verify">Verify</string>
+    <string name="bhagavad_gita_as_it_is">Bhagavad Gita As It Is</string>
+    
+    <!-- Signup Screen -->
+    <string name="signup">Sign Up</string>
+    <string name="skip">Skip</string>
+    <string name="phone">Phone</string>
+    <string name="email_signup">Email Sign Up</string>
+    <string name="sign_up_button">Sign Up</string>
+    <string name="opening_google_sign_in">Opening Google Sign-In…</string>
+    <string name="confirm_number">Confirm Number</string>
+    <string name="we_ll_send_otp_to">We\'ll send an OTP to:</string>
+    <string name="skip_sign_up">Skip Sign Up</string>
+    <string name="skip_sign_up_message">Are you sure you want to skip signing up? You can sign up later from the profile icon.</string>
+    <string name="yes_skip">Yes, Skip</string>
+    <string name="enter_your_name">Enter Your Name</string>
+    <string name="name">Name</string>
+    <string name="continue_button">Continue</string>
+    <string name="otp_sent_to">OTP sent to +91%1$s</string>
+    <string name="invalid_otp">Invalid OTP. Please try again.</string>
+    <string name="resend_otp">Resend OTP</string>
+    
+    <!-- Pledge Screen -->
+    <string name="your_sacred_commitment">Your Sacred Commitment</string>
+    <string name="i_pledge_to_distribute">I pledge to distribute</string>
+    <string name="number_of_gitas">Number of Gitas</string>
+    <string name="pledge_placeholder">108</string>
+    <string name="bhagavad_gitas">Bhagavad Gitas</string>
+    <string name="every_gita_is_a_soul">Every Gita is a soul awakened to Krishna Consciousness</string>
+    <string name="srila_prabhupada">— Srila Prabhupada</string>
+    <string name="pledge_now">PLEDGE NOW</string>
+    <string name="sacred_pledge_confirmation">Sacred Pledge Confirmation</string>
+    <string name="you_pledge_to_distribute">You pledge to distribute</string>
+    <string name="pledge_confirmation_message">This is your service to Srila Prabhupada and all living entities</string>
+    <string name="confirm_pledge">CONFIRM PLEDGE</string>
+    <string name="modify">MODIFY</string>
+    
+    <!-- History Screen -->
+    <string name="distribution_history">Distribution History</string>
+    <string name="no_entries_yet">No entries yet</string>
+    <string name="date">Date</string>
+    <string name="hindi">Hindi</string>
+    <string name="english">English</string>
+    <string name="total">Total</string>
+    <string name="actions">Actions</string>
+    
+    <!-- Profile Screen -->
+    <string name="profile_title">Profile</string>
+    <string name="logout">Logout</string>
+    <string name="logout_title">Logout</string>
+    <string name="logout_message">Are you sure you want to logout? You\'ll continue in local mode. Your data will remain on this device and you can re-login anytime to sync with the cloud.</string>
+    
+    <!-- Edit Screen -->
+    <string name="confirm_update">Confirm Update</string>
+    <string name="update_bhagavad_gita_count">Update Bhagavad Gita %1$s count to %2$s?</string>
+    <string name="clear_count">Clear Count</string>
+    <string name="clear_bhagavad_gita_count">Clear Bhagavad Gita %1$s count to 0? This will remove the count from both local and remote storage. If total becomes 0, the entry will be deleted.</string>
+    <string name="count">Count</string>
+    <string name="update">Update</string>
+    <string name="clear">Clear</string>
+    <string name="hindi_language">Hindi</string>
+    <string name="english_language">English</string>
+    
+    <!-- Error Messages -->
+    <string name="sync_failed">Sync failed</string>
+    <string name="at_least_one_quantity_greater_than_zero">At least one quantity must be greater than 0</string>
+    <string name="quantities_must_be_positive">Quantities must be positive numbers</string>
+    <string name="please_enter_at_least_one_valid_quantity">Please enter at least one valid quantity</string>
+    <string name="quantities_cannot_be_negative">Quantities cannot be negative</string>
+    <string name="invalid_input">Invalid input</string>
+    <string name="bulk_distribution_failed">Bulk distribution failed</string>
+    <string name="login_failed">Login failed</string>
+    <string name="phone_verification_failed">Phone verification failed</string>
+    <string name="code_verification_failed">Code verification failed</string>
+    <string name="google_sign_in_failed">Google sign in failed</string>
+    <string name="please_enter_valid_phone_number">Please enter a valid phone number</string>
+    <string name="verification_id_not_found">Verification ID not found. Please request OTP again.</string>
+    <string name="please_use_resend_functionality">Please use the resend functionality from the OTP screen</string>
+    <string name="sign_up_failed">Sign up failed</string>
+    <string name="failed_to_save_pledge">Failed to save pledge</string>
+    <string name="error_loading_entries">Error loading entries</string>
+    <string name="failed_to_delete_entry">Failed to delete entry</string>
+    <string name="name_must_be_at_least_2_characters">Name must be at least 2 characters</string>
+    <string name="name_must_be_less_than_50_characters">Name must be less than 50 characters</string>
+    <string name="failed_to_update_name">Failed to update name</string>
+    <string name="update_failed">Update failed</string>
+    <string name="clear_failed">Clear failed</string>
 </resources>

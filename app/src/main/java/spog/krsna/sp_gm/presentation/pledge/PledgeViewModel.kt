@@ -1,15 +1,18 @@
 package spog.krsna.sp_gm.presentation.pledge
 
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.PledgeRepository
 
 class PledgeViewModel(
+    private val application: Application,
     private val pledgeRepository: PledgeRepository,
     private val authRepository: AuthRepository
 ) : ViewModel() {
@@ -70,7 +73,7 @@ class PledgeViewModel(
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Failed to save pledge"
+                    error = e.message ?: application.getString(R.string.failed_to_save_pledge)
                 )
             }
         }

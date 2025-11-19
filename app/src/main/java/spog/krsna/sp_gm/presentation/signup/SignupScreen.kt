@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -140,7 +141,7 @@ fun SignupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Sign Up",
+                        stringResource(R.string.signup),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -148,7 +149,7 @@ fun SignupScreen(
                     
                     TextButton(onClick = { viewModel.handleIntent(SignupIntent.Skip) }) {
                         Text(
-                            "Skip",
+                            stringResource(R.string.skip),
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
                         )
@@ -169,7 +170,7 @@ fun SignupScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         Image(
                             painter = painterResource(id = R.drawable.bhagavad_gita_cover),
-                            contentDescription = "Bhagavad Gita As It Is",
+                            contentDescription = stringResource(R.string.bhagavad_gita_as_it_is),
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(16.dp)),
@@ -180,7 +181,7 @@ fun SignupScreen(
                 
                 // Devotional Greeting
                 Text(
-                    text = "All glories to Srila Prabhupada!",
+                    text = stringResource(R.string.all_glories_to_srila_prabhupada),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -283,7 +284,7 @@ fun SignupScreen(
                     },
                     title = { 
                         Text(
-                            "Confirm Number",
+                            stringResource(R.string.confirm_number),
                             fontWeight = FontWeight.Bold
                         ) 
                     },
@@ -291,9 +292,9 @@ fun SignupScreen(
                         Column(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("We'll send an OTP to:")
+                            Text(stringResource(R.string.we_ll_send_otp_to))
                             Text(
-                                "+91${state.phoneNumber}", // Show formatted number in dialog
+                                "${stringResource(R.string.country_code_plus_91)}${state.phoneNumber}", // Show formatted number in dialog
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
@@ -308,7 +309,7 @@ fun SignupScreen(
                                 containerColor = MaterialTheme.colorScheme.primary
                             )
                         ) {
-                            Text("Confirm", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.confirm), fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
@@ -317,7 +318,7 @@ fun SignupScreen(
                                 viewModel.handleIntent(SignupIntent.CancelPhoneConfirmation)
                             }
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     },
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -331,12 +332,12 @@ fun SignupScreen(
                     onDismissRequest = { viewModel.dismissSkipConsent() },
                     title = { 
                         Text(
-                            "Skip Sign Up",
+                            stringResource(R.string.skip_sign_up),
                             fontWeight = FontWeight.Bold
                         ) 
                     },
                     text = { 
-                        Text("Are you sure you want to skip signing up? You can sign up later from the profile icon.") 
+                        Text(stringResource(R.string.skip_sign_up_message)) 
                     },
                     confirmButton = {
                         Button(
@@ -345,12 +346,12 @@ fun SignupScreen(
                                 containerColor = MaterialTheme.colorScheme.primary
                             )
                         ) {
-                            Text("Yes, Skip", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.yes_skip), fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
                         TextButton(onClick = { viewModel.dismissSkipConsent() }) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                     },
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -391,7 +392,7 @@ fun SignupOptionsScreen(
             // Phone Icon
             OptionIcon(
                 icon = "📱",
-                label = "Phone",
+                label = stringResource(R.string.phone),
                 isSelected = selectedOption == SignupOption.PHONE,
                 onClick = { onOptionSelected(SignupOption.PHONE) },
                 modifier = Modifier.weight(1f)
@@ -400,7 +401,7 @@ fun SignupOptionsScreen(
             // Email Icon
             OptionIcon(
                 icon = "📧",
-                label = "Email",
+                label = stringResource(R.string.email),
                 isSelected = selectedOption == SignupOption.EMAIL,
                 onClick = { onOptionSelected(SignupOption.EMAIL) },
                 modifier = Modifier.weight(1f)
@@ -409,7 +410,7 @@ fun SignupOptionsScreen(
             // Google Icon
             OptionIcon(
                 icon = null, // Will use GoogleIcon composable
-                label = "Google",
+                label = stringResource(R.string.google),
                 isSelected = selectedOption == SignupOption.GOOGLE,
                 onClick = { onOptionSelected(SignupOption.GOOGLE) },
                 modifier = Modifier.weight(1f),
@@ -449,7 +450,7 @@ fun SignupOptionsScreen(
                         CircularProgressIndicator()
                     } else {
                         Text(
-                            "Opening Google Sign-In...",
+                            stringResource(R.string.opening_google_sign_in),
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }
@@ -588,7 +589,7 @@ fun PhoneSignupForm(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                "Phone Number",
+                stringResource(R.string.phone_number),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -596,14 +597,14 @@ fun PhoneSignupForm(
             OutlinedTextField(
                 value = phoneNumber, // Empty by default, no prefilling
                 onValueChange = onPhoneNumberChange,
-                label = { Text("Phone Number") },
-                placeholder = { Text("9876543210") },
+                label = { Text(stringResource(R.string.phone_number)) },
+                placeholder = { Text(stringResource(R.string.phone_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 shape = RoundedCornerShape(8.dp),
                 leadingIcon = {
                     Text(
-                        "+91",
+                        stringResource(R.string.country_code_plus_91),
                         modifier = Modifier.padding(start = 16.dp),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -625,7 +626,7 @@ fun PhoneSignupForm(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Send OTP", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.send_otp), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -655,7 +656,7 @@ fun EmailSignupForm(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        "Email Sign Up",
+                        stringResource(R.string.email_signup),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -663,7 +664,7 @@ fun EmailSignupForm(
                     OutlinedTextField(
                         value = email,
                 onValueChange = onEmailChange,
-                        label = { Text("Email") },
+                        label = { Text(stringResource(R.string.email)) },
                         modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         shape = RoundedCornerShape(8.dp)
@@ -672,7 +673,7 @@ fun EmailSignupForm(
                     OutlinedTextField(
                         value = password,
                 onValueChange = onPasswordChange,
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.password)) },
                         modifier = Modifier.fillMaxWidth(),
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -693,7 +694,7 @@ fun EmailSignupForm(
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                         } else {
-                            Text("Sign Up", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.sign_up_button), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -730,13 +731,13 @@ fun OtpEntryScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                "Enter OTP",
+                stringResource(R.string.enter_otp),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                "OTP sent to +91$phoneNumber",
+                stringResource(R.string.otp_sent_to, phoneNumber),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -812,7 +813,7 @@ fun OtpEntryScreen(
 
             if (otpError) {
                 Text(
-                    "Invalid OTP. Please try again.",
+                    stringResource(R.string.invalid_otp),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -828,7 +829,7 @@ fun OtpEntryScreen(
                 onClick = onResendOtp,
                 enabled = !isLoading
             ) {
-                Text("Resend OTP")
+                Text(stringResource(R.string.resend_otp))
             }
         }
     }
@@ -856,7 +857,7 @@ fun NameInputScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                "Enter Your Name",
+                stringResource(R.string.enter_your_name),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -868,7 +869,7 @@ fun NameInputScreen(
                     localName = it
                     onNameChange(it)
                 },
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.name)) },
                 modifier = Modifier.fillMaxWidth(),
                 isError = localName.isNotBlank() && !isNameValid,
                 shape = RoundedCornerShape(8.dp)
@@ -882,7 +883,7 @@ fun NameInputScreen(
                 enabled = isNameValid,
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Continue", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.continue_button), fontWeight = FontWeight.Bold)
             }
         }
     }

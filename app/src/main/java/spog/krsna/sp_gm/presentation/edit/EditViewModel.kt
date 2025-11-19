@@ -1,5 +1,6 @@
 package spog.krsna.sp_gm.presentation.edit
 
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,9 +9,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.repository.GitaRepository
 
 class EditViewModel(
+    private val application: Application,
     private val gitaRepository: GitaRepository,
     private val dateKey: Long
 ) : ViewModel() {
@@ -105,7 +108,7 @@ class EditViewModel(
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Update failed"
+                    error = e.message ?: application.getString(R.string.update_failed)
                 )
             }
         }
@@ -126,7 +129,7 @@ class EditViewModel(
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Update failed"
+                    error = e.message ?: application.getString(R.string.update_failed)
                 )
             }
         }
@@ -158,7 +161,7 @@ class EditViewModel(
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Clear failed"
+                    error = e.message ?: application.getString(R.string.clear_failed)
                 )
             }
         }
@@ -182,7 +185,7 @@ class EditViewModel(
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Clear failed"
+                    error = e.message ?: application.getString(R.string.clear_failed)
                 )
             }
         }

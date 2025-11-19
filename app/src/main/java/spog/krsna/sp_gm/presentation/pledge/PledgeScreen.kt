@@ -1,9 +1,13 @@
 package spog.krsna.sp_gm.presentation.pledge
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,8 +17,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import spog.krsna.sp_gm.R
 
 @Composable
 fun PledgeScreen(
@@ -50,15 +56,19 @@ fun PledgeScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 // Sacred Symbol
-                Text(
-                    "🕉️",
-                    fontSize = 72.sp,
-                    modifier = Modifier.padding(vertical = 16.dp)
+                Image(
+                    painter = painterResource(id = R.drawable.bhagavad_gita_cover),
+                    contentDescription = stringResource(R.string.bhagavad_gita_as_it_is),
+                    modifier = Modifier
+                        .size(120.dp)
+                        .padding(vertical = 16.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
                 )
 
                 // Header
                 Text(
-                    "Your Sacred Commitment",
+                    stringResource(R.string.your_sacred_commitment),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -88,7 +98,7 @@ fun PledgeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "I pledge to distribute",
+                                stringResource(R.string.i_pledge_to_distribute),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
@@ -103,14 +113,14 @@ fun PledgeScreen(
                             },
                             label = { 
                                 Text(
-                                    "Number of Gitas",
+                                    stringResource(R.string.number_of_gitas),
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = TextAlign.Center
                                 )
                             },
                             placeholder = { 
                                 Text(
-                                    "108",
+                                    stringResource(R.string.pledge_placeholder),
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = TextAlign.Center
                                 )
@@ -127,7 +137,7 @@ fun PledgeScreen(
                         )
 
                         Text(
-                            "Bhagavad Gitas",
+                            stringResource(R.string.bhagavad_gitas),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center
@@ -140,7 +150,7 @@ fun PledgeScreen(
 
                         // Inspirational Quote
                         Text(
-                            "Every Gita is a soul awakened to Krishna Consciousness",
+                            stringResource(R.string.every_gita_is_a_soul),
                             style = MaterialTheme.typography.bodyLarge,
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                             textAlign = TextAlign.Center,
@@ -149,7 +159,7 @@ fun PledgeScreen(
                         )
 
                         Text(
-                            "— Srila Prabhupada",
+                            stringResource(R.string.srila_prabhupada),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
@@ -183,7 +193,7 @@ fun PledgeScreen(
                         )
                     } else {
                         Text(
-                            "PLEDGE NOW",
+                            stringResource(R.string.pledge_now),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -219,13 +229,17 @@ fun PledgeScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.fillMaxWidth()
                         ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.bhagavad_gita_cover),
+                                    contentDescription = stringResource(R.string.bhagavad_gita_as_it_is),
+                                    modifier = Modifier
+                                        .size(64.dp)
+                                        .clip(RoundedCornerShape(8.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "🕉️",
-                                fontSize = 48.sp
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                "Sacred Pledge Confirmation",
+                                stringResource(R.string.sacred_pledge_confirmation),
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
                             )
@@ -238,12 +252,12 @@ fun PledgeScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                "You pledge to distribute",
+                                stringResource(R.string.you_pledge_to_distribute),
                                 style = MaterialTheme.typography.bodyLarge,
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                "${state.pledgeAmount} Bhagavad Gitas",
+                                "${state.pledgeAmount} ${stringResource(R.string.bhagavad_gitas)}",
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -251,7 +265,7 @@ fun PledgeScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "This is your service to Srila Prabhupada and all living entities",
+                                stringResource(R.string.pledge_confirmation_message),
                                 style = MaterialTheme.typography.bodyMedium,
                                 textAlign = TextAlign.Center,
                                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
@@ -268,7 +282,7 @@ fun PledgeScreen(
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("CONFIRM PLEDGE", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.confirm_pledge), fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
@@ -277,7 +291,7 @@ fun PledgeScreen(
                                 viewModel.handleIntent(PledgeIntent.DismissConfirmation)
                             }
                         ) {
-                            Text("MODIFY")
+                            Text(stringResource(R.string.modify))
                         }
                     },
                     containerColor = MaterialTheme.colorScheme.surface,

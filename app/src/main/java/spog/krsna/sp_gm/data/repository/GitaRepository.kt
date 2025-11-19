@@ -127,6 +127,62 @@ class GitaRepository(
     }
     
     /**
+     * Bulk increment - adds separate counts for Hindi and English for today
+     */
+    suspend fun bulkIncrementCount(hindiAmount: Int, englishAmount: Int) {
+        if (hindiAmount < 0 || englishAmount < 0) {
+            throw IllegalArgumentException("Amounts cannot be negative")
+        }
+        
+        if (hindiAmount == 0 && englishAmount == 0) {
+            throw IllegalArgumentException("At least one amount must be greater than 0")
+        }
+        
+        val todayKey = GitaDailyEntry.getTodayDateKey()
+        val currentTime = System.currentTimeMillis()
+        
+        val existingEntry = gitaDailyDao.getEntryByDate(todayKey)
+        if (existingEntry != null) {
+            val updatedEntry = existingEntry.copy(
+                hindi = existingEntry.hindi + hindiAmount,
+                english = existingEntry.english + englishAmount,
+                hindiLocalTimestamp = if (hindiAmount > 0) currentTime else existingEntry.hindiLocalTimestamp,
+                englishLocalTimestamp = if (englishAmount > 0) currentTime else existingEntry.englishLocalTimestamp
+            )
+            gitaDailyDao.updateEntry(updatedEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.updateDailyEntry(updatedEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync bulk increment", e)
+                }
+            }
+        } else {
+            val newEntry = GitaDailyEntry(
+                date = todayKey,
+                hindi = hindiAmount.toLong(),
+                english = englishAmount.toLong(),
+                hindiLocalTimestamp = if (hindiAmount > 0) currentTime else 0,
+                englishLocalTimestamp = if (englishAmount > 0) currentTime else 0,
+                hindiRemoteTimestamp = 0,
+                englishRemoteTimestamp = 0
+            )
+            gitaDailyDao.insertEntry(newEntry)
+            
+            // ONLY sync to remote if user is logged in
+            if (isUserLoggedIn()) {
+                try {
+                    remoteRepository.setDailyEntry(newEntry)
+                } catch (e: Exception) {
+                    Log.e("GitaRepository", "Failed to sync new bulk entry", e)
+                }
+            }
+        }
+    }
+    
+    /**
      * Update Hindi count for a specific date
      */
     suspend fun updateHindiCountForDate(dateKey: Long, count: Long) {

@@ -1,5 +1,6 @@
 package spog.krsna.sp_gm.presentation.login
 
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.PhoneAuthCredential
@@ -8,10 +9,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.GitaRepository
 
 class LoginViewModel(
+    private val application: Application,
     private val authRepository: AuthRepository,
     private val gitaRepository: GitaRepository
 ) : ViewModel() {
@@ -49,7 +52,7 @@ class LoginViewModel(
             }.onFailure { exception ->
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = exception.message ?: "Login failed",
+                    error = exception.message ?: application.getString(R.string.login_failed),
                     isEmailLogin = false
                 )
             }
@@ -77,7 +80,7 @@ class LoginViewModel(
                     }.onFailure { exception ->
                         _state.value = _state.value.copy(
                             isLoading = false,
-                            error = exception.message ?: "Phone verification failed",
+                            error = exception.message ?: application.getString(R.string.phone_verification_failed),
                             isPhoneLogin = false
                         )
                     }
@@ -87,7 +90,7 @@ class LoginViewModel(
             override fun onVerificationFailed(e: com.google.firebase.FirebaseException) {
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Phone verification failed",
+                    error = e.message ?: application.getString(R.string.phone_verification_failed),
                     isPhoneLogin = false
                 )
             }
@@ -121,7 +124,7 @@ class LoginViewModel(
                 }.onFailure { exception ->
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = exception.message ?: "Code verification failed"
+                        error = exception.message ?: application.getString(R.string.code_verification_failed)
                     )
                 }
             }
@@ -162,7 +165,7 @@ class LoginViewModel(
             }.onFailure { exception ->
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = exception.message ?: "Google sign in failed"
+                    error = exception.message ?: application.getString(R.string.google_sign_in_failed)
                 )
             }
         }

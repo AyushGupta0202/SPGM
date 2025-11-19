@@ -7,10 +7,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import spog.krsna.sp_gm.data.repository.AuthRepository
+import spog.krsna.sp_gm.data.repository.PledgeRepository
 import spog.krsna.sp_gm.presentation.navigation.Screen
 
 class MainViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val pledgeRepository: PledgeRepository
 ) : ViewModel() {
 
     private val _startDestination = MutableStateFlow<String?>(null)
@@ -22,12 +24,12 @@ class MainViewModel(
 
     private fun determineStartDestination() {
         viewModelScope.launch {
-            // For unsigned/logged out users, signup screen is mandatory
-            // Only skip if user is logged in or has explicitly skipped auth
-            val destination = if (authRepository.isUserLoggedIn() || authRepository.shouldSkipAuth()) {
-                Screen.Home.route
-            } else {
-                Screen.Signup.route
+            val destination = when {
+                authRepository.isUserLoggedIn() || authRepository.shouldSkipAuth() -> {
+                    if (pledgeRepository.getPledge() == 0) Screen.Pledge.route
+                    else Screen.Home.route
+                }
+                else -> Screen.Signup.route
             }
             _startDestination.value = destination
         }

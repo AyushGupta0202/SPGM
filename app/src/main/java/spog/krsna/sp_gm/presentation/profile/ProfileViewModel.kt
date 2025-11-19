@@ -1,14 +1,17 @@
 package spog.krsna.sp_gm.presentation.profile
 
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.repository.AuthRepository
 
 class ProfileViewModel(
+    private val application: Application,
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
@@ -54,12 +57,12 @@ class ProfileViewModel(
         
         // Validate name
         if (newName.length < 2) {
-            _state.value = _state.value.copy(error = "Name must be at least 2 characters")
+            _state.value = _state.value.copy(error = application.getString(R.string.name_must_be_at_least_2_characters))
             return
         }
         
         if (newName.length > 50) {
-            _state.value = _state.value.copy(error = "Name must be less than 50 characters")
+            _state.value = _state.value.copy(error = application.getString(R.string.name_must_be_less_than_50_characters))
             return
         }
 
@@ -78,7 +81,7 @@ class ProfileViewModel(
             }.onFailure { exception ->
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = exception.message ?: "Failed to update name"
+                    error = exception.message ?: application.getString(R.string.failed_to_update_name)
                 )
             }
         }

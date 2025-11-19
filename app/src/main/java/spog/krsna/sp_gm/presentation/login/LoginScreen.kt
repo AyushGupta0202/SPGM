@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
@@ -86,7 +87,7 @@ fun LoginScreen(
             ) {
                 // Custom header with title
                 Text(
-                    "Login",
+                    stringResource(R.string.login),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -107,7 +108,7 @@ fun LoginScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         Image(
                             painter = painterResource(id = R.drawable.bhagavad_gita_cover),
-                            contentDescription = "Bhagavad Gita As It Is",
+                            contentDescription = stringResource(R.string.bhagavad_gita_as_it_is),
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(16.dp)),
@@ -118,7 +119,7 @@ fun LoginScreen(
                 
                 // Devotional Greeting
                 Text(
-                    text = "All glories to Srila Prabhupada!",
+                    text = stringResource(R.string.all_glories_to_srila_prabhupada),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -207,7 +208,7 @@ fun LoginOptionsScreen(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    "📧 Login with Email",
+                    stringResource(R.string.login_with_email),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -225,7 +226,7 @@ fun LoginOptionsScreen(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    "📱 Login with Phone",
+                    stringResource(R.string.login_with_phone),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -243,7 +244,7 @@ fun LoginOptionsScreen(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    "🔵 Login with Google",
+                    stringResource(R.string.login_with_google),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -261,7 +262,7 @@ fun LoginOptionsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        "Email Login",
+                        stringResource(R.string.email_login),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -269,7 +270,7 @@ fun LoginOptionsScreen(
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
-                        label = { Text("Email") },
+                        label = { Text(stringResource(R.string.email)) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(8.dp)
                     )
@@ -277,7 +278,7 @@ fun LoginOptionsScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.password)) },
                         modifier = Modifier.fillMaxWidth(),
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                         shape = RoundedCornerShape(8.dp)
@@ -297,12 +298,12 @@ fun LoginOptionsScreen(
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                         } else {
-                            Text("Login", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.login), fontWeight = FontWeight.Bold)
                         }
                     }
 
                     TextButton(onClick = { showEmailForm = false }) {
-                        Text("Back")
+                        Text(stringResource(R.string.back))
                     }
                 }
             }
@@ -319,7 +320,7 @@ fun LoginOptionsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        "Phone Login",
+                        stringResource(R.string.phone_login),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -327,9 +328,9 @@ fun LoginOptionsScreen(
                     OutlinedTextField(
                         value = phoneNumber,
                         onValueChange = { phoneNumber = it },
-                        label = { Text("Phone Number") },
+                        label = { Text(stringResource(R.string.phone_number)) },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("+1234567890") },
+                        placeholder = { Text(stringResource(R.string.phone_number_placeholder)) },
                         shape = RoundedCornerShape(8.dp)
                     )
 
@@ -347,12 +348,12 @@ fun LoginOptionsScreen(
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                         } else {
-                            Text("Send OTP", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.send_otp), fontWeight = FontWeight.Bold)
                         }
                     }
 
                     TextButton(onClick = { showPhoneForm = false }) {
-                        Text("Back")
+                        Text(stringResource(R.string.back))
                     }
                 }
             }
@@ -379,7 +380,7 @@ fun PhoneVerificationScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                "Enter OTP",
+                stringResource(R.string.enter_otp),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -387,7 +388,7 @@ fun PhoneVerificationScreen(
             OutlinedTextField(
                 value = code,
                 onValueChange = { code = it },
-                label = { Text("OTP Code") },
+                label = { Text(stringResource(R.string.otp_code)) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp)
             )
@@ -400,7 +401,7 @@ fun PhoneVerificationScreen(
                 enabled = code.isNotBlank(),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Verify", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.verify), fontWeight = FontWeight.Bold)
             }
         }
     }

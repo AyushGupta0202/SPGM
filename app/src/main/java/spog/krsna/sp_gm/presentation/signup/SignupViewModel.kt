@@ -1,5 +1,6 @@
 package spog.krsna.sp_gm.presentation.signup
 
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.PhoneAuthCredential
@@ -8,11 +9,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import spog.krsna.sp_gm.R
 import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.GitaRepository
 import spog.krsna.sp_gm.data.repository.PledgeRepository
 
 class SignupViewModel(
+    private val application: Application,
     private val authRepository: AuthRepository,
     private val gitaRepository: GitaRepository,
     private val pledgeRepository: PledgeRepository
@@ -131,7 +134,7 @@ class SignupViewModel(
         val phone = _state.value.phoneNumber
         if (phone.isBlank() || phone.length < 10) {
             _state.value = _state.value.copy(
-                error = "Please enter a valid phone number"
+                error = application.getString(R.string.please_enter_valid_phone_number)
             )
             return
         }
@@ -167,7 +170,7 @@ class SignupViewModel(
                     }.onFailure { exception ->
                         _state.value = _state.value.copy(
                             isLoading = false,
-                            error = exception.message ?: "Phone verification failed",
+                            error = exception.message ?: application.getString(R.string.phone_verification_failed),
                             showOtpScreen = false
                         )
                     }
@@ -177,7 +180,7 @@ class SignupViewModel(
             override fun onVerificationFailed(e: com.google.firebase.FirebaseException) {
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = e.message ?: "Phone verification failed",
+                    error = e.message ?: application.getString(R.string.phone_verification_failed),
                     showOtpScreen = false
                 )
             }
@@ -225,7 +228,7 @@ class SignupViewModel(
                     _state.value = _state.value.copy(
                         isLoading = false,
                         otpError = true,
-                        error = exception.message ?: "Invalid OTP. Please try again.",
+                        error = exception.message ?: application.getString(R.string.invalid_otp),
                         otpCode = "" // Clear OTP on error
                     )
                 }
@@ -233,7 +236,7 @@ class SignupViewModel(
         } ?: run {
             _state.value = _state.value.copy(
                 otpError = true,
-                error = "Verification ID not found. Please request OTP again."
+                error = application.getString(R.string.verification_id_not_found)
             )
         }
     }
@@ -244,7 +247,7 @@ class SignupViewModel(
             // Resend logic would go here if we had the activity reference
             // For now, just clear error and show message
             _state.value = _state.value.copy(
-                error = "Please use the resend functionality from the OTP screen",
+                error = application.getString(R.string.please_use_resend_functionality),
                 otpError = false
             )
         }
@@ -279,7 +282,7 @@ class SignupViewModel(
             }.onFailure { exception ->
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = exception.message ?: "Sign up failed"
+                    error = exception.message ?: application.getString(R.string.sign_up_failed)
                 )
             }
         }
@@ -354,7 +357,7 @@ class SignupViewModel(
             }.onFailure { exception ->
                 _state.value = _state.value.copy(
                     isLoading = false,
-                    error = exception.message ?: "Google sign in failed"
+                    error = exception.message ?: application.getString(R.string.google_sign_in_failed)
                 )
             }
         }
