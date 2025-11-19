@@ -20,6 +20,7 @@ data class SignupState(
     val name: String = "",
     val isNameValid: Boolean = false,
     val navigateToHome: Boolean = false,
+    val navigateToPledge: Boolean = false,
     val showSkipConsentDialog: Boolean = false
 )
 

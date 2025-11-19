@@ -17,6 +17,7 @@ import spog.krsna.sp_gm.presentation.edit.EditScreen
 import spog.krsna.sp_gm.presentation.history.HistoryScreen
 import spog.krsna.sp_gm.presentation.home.HomeScreen
 import spog.krsna.sp_gm.presentation.login.LoginScreen
+import spog.krsna.sp_gm.presentation.pledge.PledgeScreen
 import spog.krsna.sp_gm.presentation.profile.ProfileScreen
 import spog.krsna.sp_gm.MainViewModel
 import spog.krsna.sp_gm.presentation.navigation.Screen
@@ -52,7 +53,12 @@ fun AppNavigation() {
             SignupScreen(
                 onNavigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Signup.route)
+                        popUpTo(Screen.Signup.route) { inclusive = true }
+                    }
+                },
+                onNavigateToPledge = {
+                    navController.navigate(Screen.Pledge.route) {
+                        popUpTo(Screen.Signup.route) { inclusive = true }
                     }
                 },
                 onNavigateToName = { name ->
@@ -65,7 +71,17 @@ fun AppNavigation() {
             LoginScreen(
                 onNavigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Login.route)
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+        
+        composable(Screen.Pledge.route) {
+            PledgeScreen(
+                onNavigateToHome = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Pledge.route) { inclusive = true }
                     }
                 }
             )

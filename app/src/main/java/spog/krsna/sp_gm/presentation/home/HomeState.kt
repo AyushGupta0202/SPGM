@@ -7,6 +7,7 @@ data class HomeState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val gitaCount: GitaCount = GitaCount(),
+    val pledgeAmount: Int = 0,
     val userProfile: UserProfile? = null,
     val isUserLoggedIn: Boolean = false,
     val navigateToHistory: Boolean = false,

@@ -10,10 +10,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.GitaRepository
+import spog.krsna.sp_gm.data.repository.PledgeRepository
 
 class SignupViewModel(
     private val authRepository: AuthRepository,
-    private val gitaRepository: GitaRepository
+    private val gitaRepository: GitaRepository,
+    private val pledgeRepository: PledgeRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SignupState())
@@ -301,7 +303,16 @@ class SignupViewModel(
 
     fun confirmSkip() {
         authRepository.setSkipAuth(true)
-        navigateToHome()
+        
+        // Check if pledge has already been saved
+        val existingPledge = pledgeRepository.getPledge()
+        val shouldNavigateToPledge = existingPledge == 0
+        
+        _state.value = _state.value.copy(
+            showSkipConsentDialog = false,
+            navigateToPledge = shouldNavigateToPledge,
+            navigateToHome = !shouldNavigateToPledge
+        )
     }
 
     fun dismissSkipConsent() {
@@ -317,7 +328,7 @@ class SignupViewModel(
     }
 
     fun clearNavigation() {
-        _state.value = _state.value.copy(navigateToHome = false)
+        _state.value = _state.value.copy(navigateToHome = false, navigateToPledge = false)
     }
 
     fun clearGoogleSignupState() {

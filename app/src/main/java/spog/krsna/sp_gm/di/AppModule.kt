@@ -12,14 +12,17 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import spog.krsna.sp_gm.data.local.GitaDatabase
 import spog.krsna.sp_gm.data.local.GitaDailyDao
+import spog.krsna.sp_gm.data.local.PledgePreferences
 import spog.krsna.sp_gm.data.local.UserProfilePreferences
 import spog.krsna.sp_gm.data.remote.FirebaseGitaRepository
 import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.GitaRepository
+import spog.krsna.sp_gm.data.repository.PledgeRepository
 import spog.krsna.sp_gm.presentation.edit.EditViewModel
 import spog.krsna.sp_gm.presentation.history.HistoryViewModel
 import spog.krsna.sp_gm.presentation.home.HomeViewModel
 import spog.krsna.sp_gm.presentation.login.LoginViewModel
+import spog.krsna.sp_gm.presentation.pledge.PledgeViewModel
 import spog.krsna.sp_gm.presentation.profile.ProfileViewModel
 import spog.krsna.sp_gm.MainViewModel
 import spog.krsna.sp_gm.presentation.signup.SignupViewModel
@@ -40,11 +43,25 @@ val appModule = module {
         UserProfilePreferences(androidContext())
     }
     
+    // Singleton: PledgePreferences
+    single<PledgePreferences> {
+        PledgePreferences(androidContext())
+    }
+    
     // Singleton: AuthRepository
     single<AuthRepository> {
         AuthRepository(
             context = androidContext(),
             profilePreferences = get<UserProfilePreferences>()
+        )
+    }
+    
+    // Singleton: PledgeRepository
+    single<PledgeRepository> {
+        PledgeRepository(
+            pledgePreferences = get<PledgePreferences>(),
+            auth = get<FirebaseAuth>(),
+            firestore = get<FirebaseFirestore>()
         )
     }
 
@@ -80,6 +97,7 @@ val appModule = module {
     viewModelOf(::MainViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::HistoryViewModel)
+    viewModelOf(::PledgeViewModel)
     viewModelOf(::ProfileViewModel)
     viewModel { params ->
         val dateKey: Long = params.get<Long>()

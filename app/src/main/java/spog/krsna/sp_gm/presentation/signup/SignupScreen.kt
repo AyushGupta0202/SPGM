@@ -42,6 +42,7 @@ import spog.krsna.sp_gm.R
 @Composable
 fun SignupScreen(
     onNavigateToHome: () -> Unit,
+    onNavigateToPledge: () -> Unit,
     onNavigateToName: (String?) -> Unit,
     viewModel: SignupViewModel = koinViewModel()
 ) {
@@ -64,6 +65,14 @@ fun SignupScreen(
                 // Direct navigation to home (for Google sign-in or after name input)
                 onNavigateToHome()
             }
+        }
+    }
+    
+    // Handle navigation to pledge on skip
+    LaunchedEffect(state.navigateToPledge) {
+        if (state.navigateToPledge) {
+            viewModel.clearNavigation()
+            onNavigateToPledge()
         }
     }
 

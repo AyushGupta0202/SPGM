@@ -10,10 +10,12 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import spog.krsna.sp_gm.data.repository.AuthRepository
 import spog.krsna.sp_gm.data.repository.GitaRepository
+import spog.krsna.sp_gm.data.repository.PledgeRepository
 
 class HomeViewModel(
     private val gitaRepository: GitaRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val pledgeRepository: PledgeRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -23,6 +25,12 @@ class HomeViewModel(
         gitaRepository.totalCounts
             .onEach { count ->
                 _state.value = _state.value.copy(gitaCount = count)
+            }
+            .launchIn(viewModelScope)
+        
+        pledgeRepository.pledgeAmount
+            .onEach { pledge ->
+                _state.value = _state.value.copy(pledgeAmount = pledge)
             }
             .launchIn(viewModelScope)
         
